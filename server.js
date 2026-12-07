@@ -578,14 +578,16 @@ function api(q,r,j){
 http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
     let b='';q.on('data',d=>{b+=d;if(b.length>1e6)q.destroy()});
-    q.on('end',()=>{let j={};try{j=JSON.parse(b||'{}')}catch(e){}api(q,r,j)});return;
+    q.on('end',()=>{let j={};try{j=JSON.parse(b||'{}')}catch(e){}try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
   }
-  let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/')f='/index.html';
+  let f;try{f=decodeURIComponent(q.url.split('?')[0])}catch(e){r.writeHead(400);return r.end('Bad request')}
+  if(f==='/')f='/index.html';
+  if(f.indexOf('\0')>=0){r.writeHead(400);return r.end()}
   const p=path.join(PUB,path.normalize(f));
-  if(!p.startsWith(PUB)){r.writeHead(403);return r.end()}
+  if(p!==PUB&&!p.startsWith(PUB+path.sep)){r.writeHead(403);return r.end()}
   fs.readFile(p,(e,d)=>{
     if(e){r.writeHead(404);return r.end('Not found')}
-    const h={'Content-Type':types[path.extname(p)]||'application/octet-stream'};
+    const h={'Content-Type':types[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff'};
     const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
     r.writeHead(200,h);r.end(d);
   });
