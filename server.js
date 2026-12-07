@@ -48,6 +48,16 @@ const send=(r,c,o)=>{r.writeHead(c,{'Content-Type':'application/json'});r.end(JS
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon','.jpg':'image/jpeg','.webmanifest':'application/manifest+json','.json':'application/json'};
 
 
+// Fallback app icons: if the PNG files were not uploaded, draw simple ones so Chrome can still install the app.
+const zlib=require('zlib'),ICO={};
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=0xFFFFFFFF;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const chunk=(ty,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(ty),d]),c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};
+function iconPng(n){if(ICO[n])return ICO[n];const raw=Buffer.alloc(n*(n*4+1));const cx=n/2,cy=n/2,R=n*.30,r=n*.17,d=n*.06;
+  for(let y=0;y<n;y++){const o=y*(n*4+1);raw[o]=0;for(let x=0;x<n;x++){const e=Math.hypot(x-cx,y-cy);let c=[10,120,204];if(e<=R&&e>=r)c=[255,255,255];else if(e<=d)c=[255,255,255];const i=o+1+x*4;raw[i]=c[0];raw[i+1]=c[1];raw[i+2]=c[2];raw[i+3]=255}}
+  const ih=Buffer.alloc(13);ih.writeUInt32BE(n,0);ih.writeUInt32BE(n,4);ih[8]=8;ih[9]=6;
+  return ICO[n]=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ih),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])}
+function iconFallback(f){const m=f.match(/^\/img\/icon(?:-(180|512)|-maskable-(192|512))?\.png$/);if(!m)return null;return iconPng(+(m[1]||m[2]||192))}
 const slug=u=>String(u).slice(0,8);
 const nameOf=u=>(db.docs['data/users/'+u+'/profile']||{}).name||'Learner';
 const done=u=>Object.entries((db.docs['data/users/'+u+'/profile']||{}).prog||{}).filter(e=>+e[1]>=4).map(e=>+e[0]);
@@ -586,7 +596,7 @@ http.createServer((q,r)=>{
   const p=path.join(PUB,path.normalize(f));
   if(p!==PUB&&!p.startsWith(PUB+path.sep)){r.writeHead(403);return r.end()}
   fs.readFile(p,(e,d)=>{
-    if(e){r.writeHead(404);return r.end('Not found')}
+    if(e){const g=iconFallback(f);if(g){r.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'});return r.end(g)}r.writeHead(404);return r.end('Not found')}
     const h={'Content-Type':types[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff'};
     const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
     r.writeHead(200,h);r.end(d);
