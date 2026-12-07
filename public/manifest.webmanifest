@@ -2,7 +2,7 @@
   "name": "learnOVA",
   "short_name": "learnOVA",
   "description": "Online courses, level tests and referrals.",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

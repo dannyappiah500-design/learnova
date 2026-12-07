@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" href="img/icon.png">
-<link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script>window.__dip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__dip=e;try{dispatchEvent(new Event("lv-installready"))}catch(x){}});</script>
 <meta name="theme-color" content="#0b1622">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="learnOVA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Bebas+Neue&display=swap">
 <title>learnOVA – Courses &amp; Referrals</title>
 <style>
@@ -379,9 +381,9 @@ h1,h2,h3{letter-spacing:-.02em}
   <div id="dcard"></div>
   <div class="icard" id="icard" hidden>
     <button class="ix" id="iclose" aria-label="Dismiss">&times;</button>
-    <img class="ilogo ilw" src="img/logo-white.png" alt="learnOVA">
-    <img class="ilogo ilb" src="img/logo-blue.png" alt="learnOVA">
-    <div class="irow"><img src="img/icon.png" alt="" width="56" height="56"><div><b>Install the learnOVA app</b><span>Add it to your home screen. It opens full screen like any other app.</span></div></div>
+    <img class="ilogo ilw" src="img/logo-white.png" alt="learnOVA" onerror="this.style.display='none'">
+    <img class="ilogo ilb" src="img/logo-blue.png" alt="learnOVA" onerror="this.style.display='none'">
+    <div class="irow"><img src="/img/icon.png" alt="" width="56" height="56" onerror="this.style.display='none'"><div><b>Install the learnOVA app</b><span>Add it to your home screen. It opens full screen like any other app.</span></div></div>
     <button class="btn" id="icardbtn">Install app</button>
     <p class="inote" id="icardnote" hidden></p>
   </div>
@@ -1459,18 +1461,28 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
   if(sa)box.hidden=true;
   ic.hidden=sa||gone;
   $("iclose").onclick=function(){ic.hidden=true;try{localStorage.setItem("lv-install-x","1")}catch(x){}};
-  addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
-  addEventListener("appinstalled",function(){box.hidden=true;ic.hidden=true;toast("learnOVA installed")});
+  dip=window.__dip;
+  addEventListener("lv-installready",function(){dip=window.__dip});
+  addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;window.__dip=e});
+  addEventListener("appinstalled",function(){dip=null;window.__dip=null;box.hidden=true;ic.hidden=true;toast("learnOVA installed")});
+  var android=/android/i.test(navigator.userAgent);
   var inapp=/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|Line\/|; wv\)|\bwv\b/i.test(navigator.userAgent);
-  function installHelp(){
-    if(window.isSecureContext===false)return "Chrome can only install apps from a secure link. Open the address that starts with https:// and try again.";
-    if(ios)return "On iPhone: open this page in Safari, tap the Share icon, then choose Add to Home Screen.";
-    if(inapp)return "You are inside another app's browser (WhatsApp, Instagram, Telegram...), which cannot install apps. Tap the menu (3 dots), choose Open in Chrome, then tap Install again.";
-    return "Tap the Chrome menu (3 dots) and choose Install app or Add to Home screen. If you just uninstalled the app, wait a minute or reload this page first.";
+  var fromApp=/^android-app:\/\//.test(document.referrer||"");
+  function chromeIntent(){
+    var u=location.host+location.pathname+location.search;
+    return "intent://"+u+"#Intent;scheme="+location.protocol.replace(":","")+";package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
   }
+  function showHelp(n,html){n.hidden=false;n.innerHTML=html}
   function doInstall(n){
-    if(dip){var p=dip;dip=null;p.prompt();p.userChoice.catch(function(){});return}
-    n.hidden=false;n.textContent=installHelp();
+    dip=dip||window.__dip;
+    if(dip){var p=dip;dip=null;window.__dip=null;try{p.prompt();p.userChoice.then(function(c){if(c&&c.outcome!=="accepted")n.hidden=true}).catch(function(){})}catch(x){}return}
+    if(window.isSecureContext===false)return showHelp(n,"Chrome can only install apps from a secure link. Open the address that starts with https:// and try again.");
+    if(ios)return showHelp(n,"On iPhone: open this page in Safari, tap the Share icon, then choose Add to Home Screen.");
+    if(android){
+      showHelp(n,"Chrome did not offer the install prompt. If this page is open inside another app or a preview window, <a href=\""+chromeIntent()+"\" style=\"color:inherit;font-weight:800;text-decoration:underline\">open it in Chrome</a> and tap Install again. Already in Chrome? Tap the menu (3 dots) and choose Install app or Add to Home screen. If you just uninstalled the app, reload this page first.");
+      return;
+    }
+    showHelp(n,"Use your browser menu and choose Install app or Add to Home screen. If you just uninstalled the app, wait a minute or reload this page first.");
   }
   $("icardbtn").onclick=function(){doInstall(icn)};
   $("installbtn").onclick=function(){doInstall(note)};
