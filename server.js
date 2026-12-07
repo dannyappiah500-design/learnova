@@ -4,6 +4,8 @@ const PORT=process.env.PORT||3000,ADMIN=(process.env.ADMIN_EMAIL||'').toLowerCas
 const DATA=process.env.DATA_FILE||path.join(__dirname,'data','db.json');
 const PUB=path.join(__dirname,'public');
 const MERCHANT=process.env.MERCHANT_INFO||'Ask the merchant for payment details.';
+// Optional: comma separated emails that are always merchants (survives a wiped database). They get a default display name until they set their own on /merchant.html.
+const MER_EMAILS=(process.env.MERCHANT_EMAILS||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
 const PRICES={"1":16,"2":20,"3":19,"4":13,"5":20,"6":15,"7":8,"11":16,"12":20,"13":12,"14":16,"15":19,"16":11,"21":18,"22":19};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
@@ -74,7 +76,7 @@ const depsOf=u=>Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.doc
 const deposited=u=>depsOf(u).filter(d=>d.status==='approved').reduce((a,d)=>a+d.amount,0);
 const spent=u=>Object.keys(db.docs).filter(k=>k.startsWith('buys/')&&db.docs[k].uid===u).reduce((a,k)=>a+db.docs[k].total,0);
 const withdrawn=u=>payoutsOf(u).filter(p=>p.status!=='rejected').reduce((a,p)=>a+p.amount,0);
-// Wallet = approved deposits + referral earnings - course purchases - cash outs. Only referral earnings can be cashed out.
+// Wallet = approved deposits + referral earnings + sales - course purchases - orders - cash outs. The whole wallet can be cashed out; a small fee is kept on each cash out.
 const TYPES=['freelance','remote','internship','business','project'];
 const CATS=['Design','Video','Writing','Web','Marketing','Other'];
 const FEE=Math.min(50,Math.max(0,+process.env.FEE_PCT||10))/100;
@@ -83,7 +85,10 @@ const mordersAll=()=>Object.keys(db.docs).filter(k=>k.startsWith('morders/')).ma
 const orderPaid=u=>mordersAll().filter(o=>o.buyer===u&&o.status!=='refunded').reduce((a,o)=>a+o.price,0);
 const sold=u=>Math.round(mordersAll().filter(o=>o.seller===u&&o.status==='completed').reduce((a,o)=>a+o.price*(1-FEE),0)*100)/100;
 const wallet=u=>Math.round((deposited(u)+earned(u)+sold(u)-spent(u)-orderPaid(u)-withdrawn(u))*100)/100;
-const avail=u=>Math.max(0,Math.min(wallet(u),earned(u)+sold(u)-withdrawn(u)));
+const avail=u=>Math.max(0,wallet(u));
+const _cf=parseFloat(process.env.CASHOUT_FEE_PCT);const CASH_FEE=(isNaN(_cf)?1:Math.min(20,Math.max(0,_cf)))/100;
+const r2=n=>Math.round(n*100)/100;
+const payNet=o=>o.net!==undefined?o.net:o.amount,payFee=o=>o.fee||0;
 
 const isMer=u=>!!(db.users[u]&&db.users[u].merchant);
 const merName=u=>(db.docs['merchants/'+u]||{}).name||'';
@@ -124,6 +129,7 @@ function api(q,r,j){
       db.users[id]={email,salt,hash:hash(pw,salt)};
       if(rc){db.docs['refs/'+rc+'/uses/'+id]={at:Date.now()};db.docs['data/users/'+id+'/profile']={used:rc}}
     }else if(!id||db.users[id].hash!==hash(pw,db.users[id].salt))return send(r,401,{error:'Wrong email or password'});
+    if(MER_EMAILS.includes(email)){db.users[id].merchant=true;if(!(db.docs['merchants/'+id]||{}).name)db.docs['merchants/'+id]=Object.assign({info:MERCHANT,buy:0,sell:0},db.docs['merchants/'+id],{name:'learnOVA Merchant'})}
     const token=crypto.randomBytes(24).toString('hex');db.sessions[token]=id;save();
     return send(r,200,{token,id});
   }
@@ -177,7 +183,7 @@ function api(q,r,j){
   }
   if(u==='/api/cashout/mine'){
     const merchants=Object.keys(db.users).filter(m=>isMer(m)&&merName(m)).map(merPub);
-    return send(r,200,{available:avail(id),balance:wallet(id),min:MINP,merchants,payouts:payoutsOf(id).map(p=>({code:p.code,amount:p.amount,status:p.status,note:p.note||'',merchant:merName(p.merchant),rate:p.rate||0,ghs:p.ghs||0}))});
+    return send(r,200,{available:avail(id),balance:wallet(id),min:MINP,feePct:r2(CASH_FEE*100),merchants,payouts:payoutsOf(id).map(p=>({code:p.code,amount:p.amount,fee:payFee(p),net:payNet(p),status:p.status,note:p.note||'',merchant:merName(p.merchant),rate:p.rate||0,ghs:p.ghs||0}))});
   }
   if(u==='/api/cashout/request'){
     const amt=Math.round(+j.amount*100)/100,det=tx(j.details,200),have=avail(id),m=String(j.merchant||'');
@@ -186,8 +192,8 @@ function api(q,r,j){
     if(det.length<6)return send(r,400,{error:'Add where the money should be sent'});
     if(!isMer(m)||!merName(m)||m===id)return send(r,400,{error:'Choose a merchant to pay you'});
     const pcode='PAY-'+crypto.randomBytes(3).toString('hex').toUpperCase();
-    const prate=merRate(m,'buy');db.docs['payouts/'+pcode]={uid:id,amount:amt,details:det,merchant:m,status:'pending',rate:prate,ghs:ghs(amt,prate),at:Date.now()};
-    notify('Withdrawal request: $'+amt.toFixed(2),[['Code',pcode],['User',emailOf(id)],['Amount','$'+amt.toFixed(2)+(prate?' = GHS '+ghs(amt,prate).toFixed(2)+' at '+prate:'')],['Send to',det],['Merchant',merName(m)]]);
+    const prate=merRate(m,'buy'),fee=r2(amt*CASH_FEE),net=r2(amt-fee);db.docs['payouts/'+pcode]={uid:id,amount:amt,fee,net,details:det,merchant:m,status:'pending',rate:prate,ghs:ghs(net,prate),at:Date.now()};
+    notify('Withdrawal request: $'+amt.toFixed(2),[['Code',pcode],['User',emailOf(id)],['Amount','$'+amt.toFixed(2)+' (fee $'+fee.toFixed(2)+', pay out $'+net.toFixed(2)+(prate?' = GHS '+ghs(net,prate).toFixed(2)+' at '+prate:'')+')'],['Send to',det],['Merchant',merName(m)]]);
     save();return send(r,200,{ok:1});
   }
   if(u.startsWith('/api/merchant/')){
@@ -202,7 +208,7 @@ function api(q,r,j){
     }
     if(u==='/api/merchant/queue'){
       const list=Object.keys(db.docs).filter(k=>k.startsWith('payouts/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];
-        return {code:k.slice(8),amount:o.amount,details:o.details,status:o.status,note:o.note||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0}}).sort((a,b)=>b.at-a.at);
+        return {code:k.slice(8),amount:o.amount,fee:payFee(o),net:payNet(o),details:o.details,status:o.status,note:o.note||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0}}).sort((a,b)=>b.at-a.at);
       const deposits=Object.keys(db.docs).filter(k=>k.startsWith('deposits/')&&db.docs[k].merchant===id).map(k=>{const o=db.docs[k];return {code:k.slice(9),amount:o.amount,status:o.status,ref:o.ref||'',at:o.at,learner:nameOf(o.uid),rate:o.rate||0,ghs:o.ghs||0}}).sort((a,b)=>b.at-a.at);
       return send(r,200,{profile:db.docs['merchants/'+id]||{name:'',info:'',buy:0,sell:0},list,deposits});
     }
@@ -579,6 +585,8 @@ http.createServer((q,r)=>{
   if(!p.startsWith(PUB)){r.writeHead(403);return r.end()}
   fs.readFile(p,(e,d)=>{
     if(e){r.writeHead(404);return r.end('Not found')}
-    r.writeHead(200,{'Content-Type':types[path.extname(p)]||'application/octet-stream'});r.end(d);
+    const h={'Content-Type':types[path.extname(p)]||'application/octet-stream'};
+    const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
+    r.writeHead(200,h);r.end(d);
   });
 }).listen(PORT,()=>console.log('learnOVA running on port '+PORT));
