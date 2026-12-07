@@ -125,6 +125,11 @@ body{margin:0;background:var(--page);color:var(--text);font-family:"Plus Jakarta
 .logo{display:block;width:132px;height:27px;background:var(--logo-w) center/contain no-repeat;flex:none}
 :root[data-theme="light"] .logo{background-image:var(--logo-b)}
 .view{display:none}.view.on{display:block}
+.cq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cq button{border:0;border-radius:12px;background:var(--c2);color:var(--text);font:600 14px inherit;font-family:inherit;padding:10px 12px;text-align:left;cursor:pointer}.cq button.ok{background:#16a34a;color:#fff}.cq button.no{background:#dc2626;color:#fff}
+.heart{position:absolute;color:#ff5d8f;font-size:20px;pointer-events:none;opacity:0;animation:hfly 1.4s ease-out forwards}@keyframes hfly{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-80px) scale(1.5)}}
+#robot.sleep .eyes{animation:none;transform:scaleY(.12)}#robot.sleep .ant{animation:none;opacity:.25}#robot.sleep .rb{animation:none}
+@media (prefers-reduced-motion:reduce){.heart{animation:none;opacity:0}}
+.ftag{display:inline-block;font:800 11px inherit;font-family:inherit;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle;background:#16a34a;color:#fff}.ftag.cart{background:#0a78cc}#ctabs{margin:0 0 12px}#ctabs .ftag{margin-left:4px;padding:2px 7px}
 h1{font-size:26px;letter-spacing:-.5px;margin:22px 0 14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
 .chip{flex:none;border:0;background:var(--card);color:var(--text);font:700 14px inherit;font-family:inherit;padding:10px 16px;border-radius:999px;cursor:pointer}
@@ -403,6 +408,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <!-- COURSES -->
 <section class="view" id="courses">
   <div data-ban="learn|Courses|From beginner to mastery, with real practicals|a"></div>
+  <div class="seg" id="ctabs" role="tablist" aria-label="Course type"><button role="tab" data-ct="paid" class="on" aria-selected="true">Paid courses</button><button role="tab" data-ct="free" aria-selected="false">Free courses <span class="ftag">3</span></button></div>
   <input class="srch" id="csearch" type="search" placeholder="Search courses" aria-label="Search courses" autocomplete="off">
   <div class="chips" id="chips"></div>
   <div id="clist"></div>
@@ -472,6 +478,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <section class="view" id="cash"></section>
 <section class="view" id="work"></section>
 <section class="view" id="player"></section>
+<section class="view" id="fplayer"></section>
 <!-- CART / MY -->
 <section class="view" id="mine">
   <div data-ban="cart|My cart|Pay for your courses from your wallet"></div>
@@ -484,9 +491,9 @@ h1,h2,h3{letter-spacing:-.02em}
 
 </div>
 
-<div class="botwrap" id="botwrap"><div class="rbub" id="rbub" role="status"></div><button id="robot" aria-label="Chat with OVA, your study buddy"><svg viewBox="0 0 64 76" aria-hidden="true"><g class="rb"><line x1="32" y1="6" x2="32" y2="13" stroke="#9ccdf5" stroke-width="3"/><circle class="ant" cx="32" cy="5" r="4" fill="#33aefd"/><rect x="10" y="12" width="44" height="30" rx="12" fill="#e6f4ff"/><rect x="15" y="17" width="34" height="20" rx="8" fill="#06223d"/><g id="eyem"><g class="eyes"><circle cx="25" cy="26" r="4" fill="#8fdcff"/><circle cx="39" cy="26" r="4" fill="#8fdcff"/></g></g><path class="mouth" d="M27 33Q32 37 37 33" fill="none" stroke="#8fdcff" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="27" r="4" fill="#0a78cc"/><circle cx="57" cy="27" r="4" fill="#0a78cc"/><rect x="16" y="44" width="32" height="22" rx="8" fill="#0a78cc"/><circle cx="32" cy="55" r="4" fill="#f2faff"/><g class="arm l"><rect x="5" y="46" width="8" height="16" rx="4" fill="#e6f4ff"/></g><g class="arm r"><rect x="51" y="46" width="8" height="16" rx="4" fill="#e6f4ff"/></g><ellipse cx="24" cy="70" rx="7" ry="4" fill="#0c3a63"/><ellipse cx="40" cy="70" rx="7" ry="4" fill="#0c3a63"/></g></svg></button></div>
+<div class="botwrap" id="botwrap"><div class="rbub" id="rbub" role="status"></div><button id="robot" aria-label="Chat with learnOVA, your study buddy"><svg viewBox="0 0 64 76" aria-hidden="true"><g class="rb"><line x1="32" y1="6" x2="32" y2="13" stroke="#9ccdf5" stroke-width="3"/><circle class="ant" cx="32" cy="5" r="4" fill="#33aefd"/><rect x="10" y="12" width="44" height="30" rx="12" fill="#e6f4ff"/><rect x="15" y="17" width="34" height="20" rx="8" fill="#06223d"/><g id="eyem"><g class="eyes"><circle cx="25" cy="26" r="4" fill="#8fdcff"/><circle cx="39" cy="26" r="4" fill="#8fdcff"/></g></g><path class="mouth" d="M27 33Q32 37 37 33" fill="none" stroke="#8fdcff" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="27" r="4" fill="#0a78cc"/><circle cx="57" cy="27" r="4" fill="#0a78cc"/><rect x="16" y="44" width="32" height="22" rx="8" fill="#0a78cc"/><circle cx="32" cy="55" r="4" fill="#f2faff"/><g class="arm l"><rect x="5" y="46" width="8" height="16" rx="4" fill="#e6f4ff"/></g><g class="arm r"><rect x="51" y="46" width="8" height="16" rx="4" fill="#e6f4ff"/></g><ellipse cx="24" cy="70" rx="7" ry="4" fill="#0c3a63"/><ellipse cx="40" cy="70" rx="7" ry="4" fill="#0c3a63"/></g></svg></button></div>
 <div id="vmodal" role="dialog" aria-modal="true" aria-labelledby="vtitle"><div class="vbox"><h3 id="vtitle"></h3><div class="vframe" id="vframe"></div><div class="vbar"><button class="btn" id="vclose">Back to course</button><a class="vyt" id="vyt" target="_blank" rel="noopener" href="#">Open on YouTube</a></div><p class="vnote">If the video will not play here, tap Open on YouTube. Then come back to this tab to continue.</p></div></div>
-<div class="chat" id="chat" role="dialog" aria-label="Chat with OVA"><div class="chead"><b>OVA, your study buddy</b><button id="cvoice" aria-pressed="true" aria-label="Turn OVA voice off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="cclose" aria-label="Close chat">&times;</button></div><div id="cmsgs" aria-live="polite"></div><div class="cchips" id="cchips"><button>What should I learn?</button><button>My progress</button><button>How do I pay?</button><button>How do I earn $1?</button><button>Certificates</button></div><div class="cin"><input id="cin" placeholder="Ask OVA anything..." aria-label="Message" autocomplete="off"><button id="cmic" class="mic" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="csend">Send</button></div></div>
+<div class="chat" id="chat" role="dialog" aria-label="Chat with learnOVA"><div class="chead"><b>learnOVA, your study buddy</b><button id="cvoice" aria-pressed="true" aria-label="Turn learnOVA voice off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="cclose" aria-label="Close chat">&times;</button></div><div id="cmsgs" aria-live="polite"></div><div class="cchips" id="cchips"><button>Quiz me</button><button>Free courses</button><button>Install the app</button><button>Tell me a joke</button><button>What should I learn?</button><button>My progress</button><button>How do I pay?</button><button>How do I earn $1?</button><button>Certificates</button></div><div class="cin"><input id="cin" placeholder="Ask learnOVA anything..." aria-label="Message" autocomplete="off"><button id="cmic" class="mic" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="csend">Send</button></div></div>
 <div class="toast" id="toast"></div>
 
 <nav class="nav" id="nav" aria-label="Main"><span class="wm sblogo">learnOVA</span>
@@ -867,7 +874,7 @@ function brain(q){
   var t=q.toLowerCase(),nm=(CN||'').trim().split(' ')[0],hi=nm?', '+nm:'',m=null;
   KW.forEach(function(k){if(!m&&k[1].test(t))m=k[0]});
   if(m&&MAPID[m])m=MAPID[m];var c=m&&cById(m);
-  if(/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t))return 'Hi'+hi+'! I am OVA, your study buddy. Ask me about courses, prices, your progress, payments or certificates.';
+  if(/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t))return 'Hi'+hi+'! I am learnOVA, your study buddy. Ask me about courses, prices, your progress, payments or certificates.';
   if(/progress|how am i|where am i/.test(t))return statusTxt();
   if(/marketplace|sell my|my services|offer a service|freelance gig|internship|remote job/.test(t))return 'In the Work tab, the Marketplace lets students sell skills they learned, like designs, editing, writing and websites. Finish a course, then open Sell to list a service. Buyers pay from their wallet and the money is held until they approve your work. The Jobs tab lists freelance work, remote jobs, internships, business opportunities and paid projects.';
   if(c&&/price|cost|how much|[$]/.test(t))return c.t+' costs $'+c.p+' and includes all 4 levels, Beginner to Mastery.';
@@ -889,19 +896,50 @@ function brain(q){
   if(/tired|hard|stuck|difficult|confus|give up|bored|motivat/.test(t))return 'You are doing better than you think'+hi+'. Try one small topic for 15 minutes, write a note, then rest. Small steps add up to a certificate.';
   if(/thank/.test(t))return 'Any time'+hi+'! Keep learning.';
   if(/bye|later/.test(t))return 'See you soon! I will be around if you need me.';
-  if(/who|what are you|robot|robo|\bova\b/.test(t))return 'I am OVA, a small helper bot. I answer questions about the app and your courses from what I know. I am not a full AI, so use Mentor in your profile menu for personal advice.';
+  if(/who|what are you|robot|robo|\bova\b|learnova|your name|who are you/.test(t))return 'I am learnOVA, a small helper bot. I answer questions about the app and your courses from what I know. I am not a full AI, so use Mentor in your profile menu for personal advice.';
   return 'I am not sure about that yet. Try asking about courses, prices, your progress, paying, referrals, certificates or work.';
 }
 /*UI*/
 var chatOpen=false,RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function say(w,x){var d=document.createElement('div');d.className='cm '+w;d.textContent=x;$('cmsgs').appendChild(d);$('cmsgs').scrollTop=1e6}
-function ask(q){q=q.trim();if(!q)return;say('me',q);setTimeout(function(){var r=brain(q);say('bot',r);speak(r)},450)}
+function ask(q){q=q.trim();if(!q)return;say('me',q);setTimeout(function(){if(act(q))return;var r=brain(q);say('bot',r);speak(r)},450)}
 function toggleChat(o){chatOpen=o;$('chat').style.display=o?'flex':'none';$('rbub').style.display='none';
-  if(o){var g='';if(!$('cmsgs').children.length){var n=(CN||'').trim().split(' ')[0];g='Hi'+(n?', '+n:'')+'! I am OVA, your study buddy. What can I help you with?';say('bot',g)}
+  if(o){var g='';if(!$('cmsgs').children.length){var n=(CN||'').trim().split(' ')[0];g='Hi'+(n?', '+n:'')+'! I am learnOVA, your study buddy. What can I help you with?';say('bot',g)}
     var cr=$('chat').getBoundingClientRect(),wr=$('botwrap').getBoundingClientRect(),r=$('robot');r.style.left=(wr.width-78)+'px';r.style.top=Math.max(8,cr.top-wr.top-82)+'px';
     robo('wave');if(g)speak(g);$('cin').focus()}
   else{stopSpeak();$('robot').focus()}}
-$('robot').onclick=function(){if(dragged)return;toggleChat(!chatOpen)};
+var JOKES=["Why did the student eat their homework? The teacher said it was a piece of cake.","Why was the computer cold? It left its Windows open.","I would tell you a UDP joke, but you might not get it.","Why do programmers prefer dark mode? Because light attracts bugs.","What do you call a bear with no teeth? A gummy bear. Now back to studying!"],qzS=0,qzCur=null;
+var NAV=[[/\bcart\b|basket/,'mine','your cart'],[/certificate/,'certs','your certificates'],[/refer|friend code|earn \$?1/,'refer','Refer and earn'],[/deposit|add money|top up/,'deposit','Deposit'],[/cash ?out|withdraw/,'cash','Cash out'],[/communit|group|chat room/,'comm','Community'],[/\bwork\b|portfolio|jobs?\b/,'work','Work'],[/mentor|coach/,'sv','Mentor'],[/profile|account/,'profile','your profile'],[/setting/,'settings','Settings'],[/daily|practice/,'daily','Daily practice'],[/\bhome\b/,'home','Home'],[/course/,'courses','Courses']];
+function goTo(v,label,after){say('bot','Opening '+label+'.');setTimeout(function(){toggleChat(false);go(v);if(after)after();bubble('Here is '+label+'.',3500);robo('wave')},600)}
+function qzPool(){var ids=Object.keys(D).map(Number),own=owned.length?ids.filter(function(i){return owned.indexOf(i)>-1}):ids,out=[];
+  own.forEach(function(id){var mx=owned.length?Math.min(3,prog[id]||0):0;for(var l=0;l<=mx;l++)(D[id][l]||[]).forEach(function(s){if(s.indexOf('|')>0)out.push(s)})});return out}
+function quiz(){var P=qzPool();if(!P.length){say('bot','I have no questions yet. Open a course first.');return}
+  var a=P[Math.floor(Math.random()*P.length)].split('|'),o=shuf(a.slice(1));qzCur={a:a[1]};
+  var d=document.createElement('div');d.className='cm bot';d.textContent=a[0];var q=document.createElement('div');q.className='cq';
+  o.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.dataset.qa=t;q.appendChild(b)});d.appendChild(q);$('cmsgs').appendChild(d);$('cmsgs').scrollTop=1e6}
+$('cmsgs').addEventListener('click',function(e){var b=e.target.closest('[data-qa]');if(!b||b.parentNode.dataset.done)return;var p=b.parentNode;p.dataset.done='1';
+  var ok=b.dataset.qa===qzCur.a;b.classList.add(ok?'ok':'no');if(!ok)Array.prototype.forEach.call(p.children,function(x){if(x.dataset.qa===qzCur.a)x.classList.add('ok')});
+  qzS=ok?qzS+1:0;var m=ok?(qzS>=3?'Correct! '+qzS+' in a row. You are on fire.':'Correct! Nice one.'):'Not quite. The answer is "'+qzCur.a+'". Try another!';
+  setTimeout(function(){say('bot',m);robo(ok?'cheer':'hmm');speak(m)},300)});
+function act(q){var t=q.toLowerCase().trim();
+  if(/\b(install|add to home|home screen|download the app)\b/.test(t)){
+    if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){say('bot','You are already using the installed app. Nice!');return true}
+    say('bot','Let me run the install check for you.');setTimeout(function(){toggleChat(false);window.lvInstall&&window.lvInstall()},700);return true}
+  if(/\b(quiz|test me|question me|ask me a question)\b/.test(t)){say('bot','Quick question for you:');setTimeout(quiz,350);return true}
+  if(/\bjoke|make me laugh|something funny\b/.test(t)){var j=JOKES[Math.floor(Math.random()*JOKES.length)];say('bot',j);robo('cheer');return true}
+  if(/\b(dance|celebrate|party)\b/.test(t)){say('bot','Watch this!');robo('cheer');return true}
+  if(/\bfree (course|class|lesson)s?\b/.test(t)){goTo('courses','the free courses',function(){ctab='free';drawCourses()});return true}
+  var m=t.match(/^(?:please )?(?:open|go to|go|take me to|take me|show me|show|navigate to)\s+(?:the |my )?(.+)$/);
+  if(m){for(var i=0;i<NAV.length;i++)if(NAV[i][0].test(m[1])){var v=NAV[i][1];goTo(v,NAV[i][2],v==='courses'?function(){ctab='paid';drawCourses()}:null);return true}}
+  return false}
+var tapN=0,tapT=0,asleep=false,idleT=0;
+function hearts(){var w=$('botwrap'),r=$('robot');for(var i=0;i<6;i++)(function(i){var h=document.createElement('span');h.className='heart';h.textContent='\u2665';h.style.left=(r.offsetLeft+10+Math.random()*40)+'px';h.style.top=(r.offsetTop+10)+'px';h.style.animationDelay=(i*0.12)+'s';w.appendChild(h);setTimeout(function(){h.remove()},1900)})(i)}
+function sleepNow(){if(chatOpen||document.hidden){idleT=setTimeout(sleepNow,30000);return}asleep=true;$('robot').classList.add('sleep');bubble('zzz...',3500)}
+function wake(){clearTimeout(idleT);if(asleep){asleep=false;$('robot').classList.remove('sleep');bubble('Oh! You are back. Let us learn!',3500);robo('wave')}idleT=setTimeout(sleepNow,90000)}
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,wake,{passive:true})});window.addEventListener('scroll',wake,{passive:true});wake();
+$('robot').onclick=function(){if(dragged)return;wake();tapN++;clearTimeout(tapT);tapT=setTimeout(function(){var n=tapN;tapN=0;
+  if(n===1)toggleChat(!chatOpen);else if(n===2){if(chatOpen)toggleChat(false);robo('cheer');bubble('Hehe! Tap me three times for a surprise.',4000)}else{if(chatOpen)toggleChat(false);hearts();robo('cheer');bubble('Aww, thank you! You are doing great.',4500)}},260)};
+
 $('cclose').onclick=function(){toggleChat(false)};
 $('csend').onclick=function(){var v=$('cin').value;$('cin').value='';ask(v)};
 $('cin').addEventListener('keydown',function(e){if(e.key==='Enter'){var v=this.value;this.value='';ask(v)}});
@@ -916,23 +954,36 @@ function showTip(){if(chatOpen)return;var b=$('rbub'),r=$('robot'),w=$('botwrap'
   if(r.classList.contains('go')){setTimeout(showTip,3500);return}
   var y=r.offsetTop;b.textContent=tipTxt();b.style.left=Math.max(0,Math.min(w-190,r.offsetLeft-60))+'px';b.style.top=(y>120?y-70:y+82)+'px';b.style.display='block';hold=Date.now()+7000;setTimeout(function(){b.style.display='none'},6500)}
 function wander(){
-  if(chatOpen||RM||!ST.roam||ST.motion==='reduce'||Date.now()<hold)return;var r=$('robot'),wr=$('botwrap'),x=Math.round(Math.random()*Math.max(0,wr.clientWidth-70)),y=Math.round(70+Math.random()*Math.max(0,wr.clientHeight-260));
+  if(chatOpen||asleep||RM||!ST.roam||ST.motion==='reduce'||Date.now()<hold)return;var r=$('robot'),wr=$('botwrap'),x=Math.round(Math.random()*Math.max(0,wr.clientWidth-70)),y=Math.round(70+Math.random()*Math.max(0,wr.clientHeight-260));
   r.classList.add('go');r.style.left=x+'px';r.style.top=y+'px';setTimeout(function(){r.classList.remove('go')},3400);
 }
 var hold=0,VOICE=true,SYN=window.speechSynthesis;
 function talking(on){$('robot').classList.toggle('talk',on);hold=Date.now()+(on?60000:1500)}
 function stopSpeak(){try{if(SYN)SYN.cancel()}catch(e){}talking(false)}
 function visualTalk(t){talking(true);setTimeout(function(){talking(false)},Math.min(5000,Math.max(1200,t.length*55)))}
+var MALE=/\bmale\b|david|mark\b|guy\b|ryan|daniel|alex\b|fred\b|aaron|james|george|thomas|arthur|oliver|rishi|gordon|liam|eric|brian|-iom-|-iol-|-tpd-|-rjs-|-gbb-|-gbd-|-aud-/i,FEM=/female|woman|zira|susan|samantha|victoria|karen|moira|tessa|fiona|hazel|catherine|-sfg-|-iob-|-tpc-|-tpf-|-gba-|-gbc-|-aua-|-auc-/i,VPICK=null,VMALE=false;
+function pickVoice(){
+  var L=[];try{L=SYN.getVoices()||[]}catch(e){}
+  if(!L.length)return null;
+  var en=L.filter(function(v){return /^en[-_]/i.test(v.lang)||/^en$/i.test(v.lang)});if(!en.length)en=L;
+  var key=function(v){return v.name+' '+v.voiceURI};
+  var m=en.filter(function(v){return MALE.test(key(v))&&!FEM.test(key(v))});
+  var pref=function(a){return a.filter(function(v){return /en[-_]US/i.test(v.lang)}).concat(a.filter(function(v){return /en[-_]GB/i.test(v.lang)}),a)[0]};
+  if(m.length){VMALE=true;return pref(m)}
+  VMALE=false;return pref(en.filter(function(v){return !FEM.test(key(v))}))||pref(en)}
+if(SYN&&SYN.addEventListener)try{SYN.addEventListener('voiceschanged',function(){VPICK=null})}catch(e){}
+function plainSpeech(t){
+  return String(t).replace(/learnOVA/g,'learn Ova').replace(/\$(\d+(?:\.\d+)?)/g,'$1 dollars').replace(/(\d)\s?%/g,'$1 percent').replace(/&/g,' and ').replace(/\be\.g\.\s?/gi,'for example ').replace(/\bi\.e\.\s?/gi,'that is ').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2665\u2713\u2717]/gu,'').replace(/https?:\/\/\S+/g,'').replace(/\.{2,}/g,'.').replace(/[()\[\]*_#\/]/g,' ').replace(/\s*[:;]\s+/g,', ').replace(/\s{2,}/g,' ').trim()}
 function speak(t,onfail){
   if(!VOICE||!SYN||!window.SpeechSynthesisUtterance){visualTalk(t);return}
-  try{SYN.cancel();var u=new SpeechSynthesisUtterance(t),st=false;u.rate=1;u.pitch=1.2;
+  try{SYN.cancel();var u=new SpeechSynthesisUtterance(plainSpeech(t)),st=false;if(!VPICK)VPICK=pickVoice();if(VPICK){u.voice=VPICK;u.lang=VPICK.lang}else u.lang='en-US';u.rate=.9;u.pitch=VMALE?.95:.7;u.volume=1;
     u.onstart=function(){st=true;talking(true)};u.onend=function(){talking(false)};
     u.onerror=function(e){talking(false);if(onfail&&e&&e.error==='not-allowed'&&!st)onfail()};
     SYN.speak(u);
     if(onfail)setTimeout(function(){if(!st){try{SYN.cancel()}catch(x){}onfail()}},900);
   }catch(e){visualTalk(t)}
 }
-$('cvoice').onclick=function(){VOICE=!VOICE;ST.voice=VOICE;saveSettings();this.setAttribute('aria-pressed',VOICE?'true':'false');this.setAttribute('aria-label',VOICE?'Turn OVA voice off':'Turn OVA voice on');this.style.opacity=VOICE?1:.5;if(!VOICE)stopSpeak();else speak('Voice is on.')};
+$('cvoice').onclick=function(){VOICE=!VOICE;ST.voice=VOICE;saveSettings();this.setAttribute('aria-pressed',VOICE?'true':'false');this.setAttribute('aria-label',VOICE?'Turn learnOVA voice off':'Turn learnOVA voice on');this.style.opacity=VOICE?1:.5;if(!VOICE)stopSpeak();else speak('Voice is on.')};
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('cmic').onclick=function(){
   if(!SR){toast('Voice input is not supported on this browser. You can still type.');return}
@@ -1247,7 +1298,7 @@ function saveSettings(){try{localStorage.setItem('ln_settings',JSON.stringify(ST
 function drawSettings(){
   var seg=function(k,o){return `<div class='seg' role='group'>${o.map(function(x){return `<button class='${ST[k]===x[0]?'on':''}' data-set='${k}:${x[0]}' aria-pressed='${ST[k]===x[0]}'>${x[1]}</button>`}).join('')}</div>`};
   var tog=function(k,l,sb){return `<label class='row' style='margin-top:8px'><input type='checkbox' data-tog='${k}'${ST[k]?' checked':''}><div style='margin-left:10px'><b>${l}</b><span>${sb}</span></div></label>`};
-  $('settings').innerHTML=`<button class='chip' data-go='home'>Back</button><h1>Settings</h1><h3>Appearance</h3><div class='lesson'><b>Theme</b>${seg('theme',[['dark','Dark'],['light','Light'],['system','System']])}<div style='height:14px'></div><b>Text size</b>${seg('size',[['s','Small'],['m','Default'],['l','Large']])}<div style='height:14px'></div><b>Motion</b>${seg('motion',[['auto','Standard'],['reduce','Reduced']])}</div>${notifHtml(tog)}<h3>OVA, your study buddy</h3>${tog('robo','Show OVA','Turn off to hide the helper completely')}${tog('roam','Let OVA roam around','OVA wanders the screen. Off keeps it in one place')}${tog('voice','OVA can speak','Spoken answers and greetings')}${tog('welcome','Greet me when I open the app','OVA says hello and your next step')}<button class='btn dark' data-setreset='1' style='margin-top:16px'>Reset to defaults</button>`;
+  $('settings').innerHTML=`<button class='chip' data-go='home'>Back</button><h1>Settings</h1><h3>Appearance</h3><div class='lesson'><b>Theme</b>${seg('theme',[['dark','Dark'],['light','Light'],['system','System']])}<div style='height:14px'></div><b>Text size</b>${seg('size',[['s','Small'],['m','Default'],['l','Large']])}<div style='height:14px'></div><b>Motion</b>${seg('motion',[['auto','Standard'],['reduce','Reduced']])}</div>${notifHtml(tog)}<h3>learnOVA, your study buddy</h3>${tog('robo','Show learnOVA','Turn off to hide the helper completely')}${tog('roam','Let learnOVA roam around','learnOVA wanders the screen. Off keeps it in one place')}${tog('voice','learnOVA can speak','Spoken answers and greetings')}${tog('welcome','Greet me when I open the app','learnOVA says hello and your next step')}<button class='btn dark' data-setreset='1' style='margin-top:16px'>Reset to defaults</button>`;
 }
 $('settings').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.ntest!==undefined){notify('Test notification','This is how learnOVA reminders will look.','n-test',true);return}
@@ -1365,7 +1416,7 @@ function openVid(id,t){
 function closeVid(){
   var m=$("vmodal");if(!m.classList.contains("on"))return;
   m.classList.remove("on");$("vframe").innerHTML="";
-  if(cur&&cur.id&&$("player").classList.contains("on"))drawP();
+  if(cur&&cur.id&&$("player").classList.contains("on"))drawP();if(fcur&&$("fplayer").classList.contains("on"))drawF();
   if(vLast&&vLast.focus)try{vLast.focus()}catch(e){}
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeVid()});
@@ -1413,21 +1464,65 @@ $('sv').addEventListener('click',function(e){var v=e.target.closest('[data-sv]')
 drawS();
 function price(c,l){return c.p}
 function item(k){var a=k.split(":"),c=courses.filter(function(x){return x.id===+a[0]})[0],l=+a[1];return {c:c,l:l,p:price(c,l)}}
+var FREE=[{"id": 101, "t": "Study Skills That Stick", "e": "🧠", "bg": "#0a78cc", "m": "5 topics · 5 videos", "topics": [{"t": "Active recall", "x": "Active recall means testing yourself instead of rereading. Close the book, ask what you remember, then check your answer. The effort of remembering is what builds memory.", "do": "Read one page, close the book and write down everything you remember.", "v": ["qv2RsTSoyHI", "How to Do Active Recall Effectively (Study Less, Remember More)"]}, {"t": "Spaced repetition", "x": "You forget most new material within days unless you revisit it. Spaced repetition means reviewing at growing gaps: tomorrow, in three days, next week. Short reviews beat one long cram.", "do": "Pick one topic and schedule three short reviews on your calendar.", "v": ["cVf38y07cfk", "Spaced Repetition in Learning Theory"]}, {"t": "Flashcards that work", "x": "Good flashcards hold one idea each and ask a question you must answer from memory. Keep them short, mix old and new cards, and say the answer out loud before you flip.", "do": "Make five flashcards from your last lesson and quiz yourself.", "v": ["mzCEJVtED0U", "How to Study Effectively with Flash Cards"]}, {"t": "Focus with Pomodoro", "x": "The Pomodoro technique splits work into 25 minute focus blocks with 5 minute breaks. Put your phone away during a block. After four blocks, take a longer break.", "do": "Run one full 25 minute focus block with no phone, then rest for 5.", "v": ["msb6EkgX4sk", "The Pomodoro Technique Explained"]}, {"t": "Plan your time", "x": "Time management starts with deciding what matters today. Write down your top three tasks, give each a time slot and protect that slot. Review your plan each evening.", "do": "Write tomorrow's top three tasks and when you will do each.", "v": ["xwsLuxlbY2w", "How to Stop Wasting Time: 5 Useful Time Management Tips"]}]}, {"id": 102, "t": "Money Basics", "e": "💵", "bg": "#2f6f4e", "m": "5 topics · 5 videos", "topics": [{"t": "What financial literacy is", "x": "Financial literacy is knowing how money works: earning, spending, saving, borrowing and investing. You do not need a finance degree, only a few habits practised often.", "do": "Write down where your money went in the last week.", "v": ["Wq1f8hawUZc", "Financial Literacy For Beginners 101"]}, {"t": "Budget, save and manage debt", "x": "A budget tells your money where to go before you spend it. A popular split is 50% needs, 30% wants and 20% savings and debt repayment. Build a small emergency fund first.", "do": "Draft a simple monthly budget with needs, wants and savings.", "v": ["j2EWJcWlJzo", "Financial Literacy Made Simple: Budget, Save, Manage Debt"]}, {"t": "Investing and the stock market", "x": "Investing means putting money to work so it can grow over time. Shares are small pieces of a company. Spreading money across many investments lowers risk, and prices can go down as well as up.", "do": "Write one reason diversifying is safer than buying one stock.", "v": ["2dN2WmORaXI", "Stock Market For Beginners (Full Course)"]}, {"t": "Crypto in plain words", "x": "Cryptocurrency is digital money recorded on a shared ledger called a blockchain. Prices can swing wildly, so never put in money you cannot afford to lose, and watch out for scams.", "do": "List three warning signs of a crypto scam.", "v": ["f-c9wI0Gz_c", "Cryptocurrency for Beginners, Simply Explained"]}, {"t": "Earning extra income", "x": "More income gives you more to save. Freelancing lets you sell a skill you already have, such as writing, design or tutoring. Start small, get a first client and ask for reviews.", "do": "Name one skill you could offer and who might pay for it.", "v": ["sVVUTyV526E", "How to Start Freelancing in 2026: The Ultimate Guide for Beginners"]}]}, {"id": 103, "t": "Digital Skills Starter", "e": "💻", "bg": "#7a3a8a", "m": "5 topics · 5 videos", "topics": [{"t": "Excel basics", "x": "A spreadsheet is a grid of cells. You type numbers and use formulas, such as =SUM(A1:A5), to calculate. Learn to sort, filter and make a simple chart.", "do": "Make a small expense table and total it with SUM.", "v": ["taPGd5Z1whQ", "Excel for Beginners Full Course (1 Hour)"]}, {"t": "Design with Canva", "x": "Canva lets you make posters, social posts and slides from templates. Pick a template, change the text, keep fonts and colors consistent, and leave space around your content.", "do": "Design one simple poster with a title, one image and a call to action.", "v": ["jzWxBuvwuwQ", "Master Canva in 15 Minutes: Canva Tutorial For Beginners"]}, {"t": "Staying safe online", "x": "Use a different strong password for each account and turn on two step login. Be careful with links and attachments, because phishing messages pretend to be people you trust.", "do": "Turn on two step login on your email account.", "v": ["2xljJIWUTFQ", "What Is Cybersecurity? Viruses, Malware and Phishing Explained"]}, {"t": "Using AI tools well", "x": "AI tools answer better when your prompt is clear. Say who the answer is for, what you want and what format you need. Always check important facts yourself.", "do": "Write one clear prompt for a task you do this week.", "v": ["zLDyNkfjdMw", "The Complete Beginner’s Guide To AI Prompting"]}, {"t": "Business basics", "x": "Every business solves a problem for customers, earns more than it spends and keeps records. Good managers plan, organise, lead and check results.", "do": "Describe a small business idea in one sentence: who it helps and how.", "v": ["6QM0a8OwVmk", "Business Management for Beginners (12 Minutes)"]}]}],FP={},ctab="paid",fcur=null;
+function freeCards(){
+  return FREE.map(function(c){var d=(FP[c.id]||[]).length,n=c.topics.length,pc=Math.round(100*d/n);
+    return '<div class="course">'+cover(c,'')+'<div class="cb"><h3>'+c.t+' <span class="ftag">FREE</span></h3>'+
+    '<div class="meta">'+c.m+'<br>'+d+' of '+n+' topics complete</div>'+
+    '<div style="height:8px;background:#0a78cc22;border-radius:9px;overflow:hidden;margin:2px 0 12px"><i style="display:block;height:100%;width:'+pc+'%;background:#0a78cc;transition:width .5s"></i></div>'+
+    '<div class="buy"><div class="price">Free</div><button class="mini" data-fo="'+c.id+'">'+(d>=n?'Review course':(d?'Continue':'Start free'))+'</button></div></div></div>'}).join('');
+}
+function openF(id){fcur={id:id,i:null};go('fplayer');drawF()}
+function drawF(){
+  var c=FREE.filter(function(x){return x.id===fcur.id})[0],done=FP[c.id]||[],h=cover(c,' rnd')+'<h1>'+c.e+' '+c.t+'</h1><button class="chip" data-fb="1">Back to courses</button><div style="height:12px"></div>';
+  if(fcur.i===null){
+    h+='<div class="lesson"><b>Free course</b><br>'+done.length+' of '+c.topics.length+' topics complete'+(done.length>=c.topics.length?'. Well done, you finished this course!':'. Watch each video, then mark the topic complete.')+'<div class="bar"><i style="width:'+Math.round(100*done.length/c.topics.length)+'%"></i></div></div>';
+    h+=c.topics.map(function(t,i){var ok=done.indexOf(i)>-1;return '<button class="opt'+(ok?' on':'')+'" data-fi="'+i+'">'+(i+1)+'. '+t.t+(ok?' (done)':'')+'</button>'}).join('');
+  }else{
+    var i=fcur.i,t=c.topics[i],ok=done.indexOf(i)>-1;
+    h+='<div class="lesson"><b>Topic '+(i+1)+' of '+c.topics.length+': '+t.t+'</b><br>'+t.x+'</div>';
+    h+='<h3 class="vh">Watch the video</h3><div class="vgrid"><button class="vcard" data-fv="'+t.v[0]+'" data-vt="'+t.v[1].replace(/"/g,'&quot;')+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+t.v[0]+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+t.v[1]+(VW[t.v[0]]?' <em class="vw">Watched</em>':'')+'</span></button></div>';
+    h+='<div class="lesson" style="border-left:4px solid #33aefd;margin-top:14px"><b>Try it</b><br>'+t.do+'</div>';
+    h+=ok?'<div class="lesson"><b>Topic complete</b></div>':'<button class="btn" data-fd="'+i+'">Mark topic complete</button><div style="height:10px"></div>';
+    if(ok&&i<c.topics.length-1)h+='<button class="btn" data-fi="'+(i+1)+'">Next topic</button><div style="height:10px"></div>';
+    h+='<button class="btn dark" data-fo2="1">Back to outline</button>';
+  }
+  $('fplayer').innerHTML=h;
+}
+$('fplayer').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var d=b.dataset,c=FREE.filter(function(x){return x.id===fcur.id})[0];
+  if(d.fv){openVid(d.fv,d.vt);return}
+  if(d.fb){go('courses');drawCourses();return}
+  if(d.fo2){fcur.i=null}
+  else if(d.fi!==undefined){fcur.i=+d.fi}
+  else if(d.fd!==undefined){var a=FP[c.id]||(FP[c.id]=[]),ix=+d.fd;if(a.indexOf(ix)<0)a.push(ix);saveP();
+    if(a.length>=c.topics.length){robo('cheer','You finished '+c.t+'. Great work!');toast('Free course complete!');fcur.i=null}else{toast('Topic complete')}}
+  drawF();window.scrollTo(0,0);
+});
+$('ctabs').addEventListener('click',function(e){var b=e.target.closest('[data-ct]');if(!b)return;ctab=b.dataset.ct;drawCourses();if(ctab==='free')bubble('Free courses need no payment. Pick one and start!',4000)});
 var qs="";
 function drawCourses(){
-  $("clist").innerHTML=courses.filter(function(c){return (cat==="All"||c.c===cat)&&(!qs||c.t.toLowerCase().indexOf(qs)>-1)}).map(function(c){
+  Array.prototype.forEach.call($('ctabs').children,function(b){var on=b.dataset.ct===ctab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  var fr=ctab==='free';$('chips').style.display=fr?'none':'';$('csearch').style.display=fr?'none':'';
+  if(fr){$('clist').innerHTML=freeCards();return}
+  var list=courses.filter(function(c){return (cat==="All"||c.c===cat)&&(!qs||c.t.toLowerCase().indexOf(qs)>-1)});
+  var ck=function(c){return cart.indexOf(c.id+":0")};
+  list=list.filter(function(c){return ck(c)>-1}).sort(function(a,b){return ck(b)-ck(a)}).concat(list.filter(function(c){return ck(c)<0}));
+  $("clist").innerHTML=list.map(function(c){
+
     var l=lv[c.id]||0,k=c.id+":0",inCart=cart.indexOf(k)>-1,p=price(c,l);
-    return '<div class="course">'+cover(c,'')+'<div class="cb"><h3>'+c.t+'</h3>'+(owned.indexOf(c.id)>-1?'<div class="mute" style="margin-bottom:8px">Progress: '+Math.min(100,(prog[c.id]||0)*25)+'% complete</div>':'')+'<div class="steps2">'+LV.map(function(n,i){return '<button class="lvl'+(i===l?' on':(i<l?' done':''))+'" data-lv="'+c.id+':'+i+'">'+n+'</button>'}).join("")+'</div><div class="meta">Level '+(l+1)+' of 4: '+LD[l]+'<br>All 4 levels included · '+c.m+'</div><div class="buy"><div class="price">$'+p+'<s>$'+Math.max(c.o,p+3)+'</s></div>'+(owned.indexOf(c.id)>-1?'<button class="mini" data-open="'+c.id+'">'+((prog[c.id]||0)>3?'Certificate':((prog[c.id]||0)?'Continue':'Start course'))+'</button>':'<button class="mini'+(inCart?' added':'')+'" data-add="'+k+'">'+(inCart?'In cart':'Add to cart')+'</button>')+'</div></div></div>'}).join("");
+    return '<div class="course">'+cover(c,'')+'<div class="cb"><h3>'+c.t+(inCart?' <span class="ftag cart">In your cart</span>':'')+'</h3>'+(owned.indexOf(c.id)>-1?'<div class="mute" style="margin-bottom:8px">Progress: '+Math.min(100,(prog[c.id]||0)*25)+'% complete</div>':'')+'<div class="steps2">'+LV.map(function(n,i){return '<button class="lvl'+(i===l?' on':(i<l?' done':''))+'" data-lv="'+c.id+':'+i+'">'+n+'</button>'}).join("")+'</div><div class="meta">Level '+(l+1)+' of 4: '+LD[l]+'<br>All 4 levels included · '+c.m+'</div><div class="buy"><div class="price">$'+p+'<s>$'+Math.max(c.o,p+3)+'</s></div>'+(owned.indexOf(c.id)>-1?'<button class="mini" data-open="'+c.id+'">'+((prog[c.id]||0)>3?'Certificate':((prog[c.id]||0)?'Continue':'Start course'))+'</button>':'<button class="mini'+(inCart?' added':'')+'" data-add="'+k+'">'+(inCart?'In cart':'Add to cart')+'</button>')+'</div></div></div>'}).join("");
 }
 $("csearch").addEventListener("input",function(){qs=this.value.trim().toLowerCase();drawCourses()});
 $("clist").addEventListener("click",function(e){
+  var fo=e.target.closest("[data-fo]");if(fo){openF(+fo.dataset.fo);return}
   var o=e.target.closest("[data-open]");if(o){openC(+o.dataset.open);return}
   var s=e.target.closest("[data-lv]");
   if(s){var a=s.dataset.lv.split(":");lv[a[0]]=+a[1];drawCourses();return}
   var b=e.target.closest("[data-add]");if(!b)return;
   var k=b.dataset.add,i=cart.indexOf(k);
-  if(i>-1){cart.splice(i,1)}else{cart.push(k);toast("Added to cart. Open it from your profile menu.")}
-  drawCourses();drawCart();
+  if(i>-1){cart.splice(i,1)}else{cart.push(k);toast("Added to cart. It is now at the top.");robo("cheer");bubble("Nice pick! I moved it to the top of your list.",4000)}
+  drawCourses();drawCart();if(i<0){var y=$("clist").getBoundingClientRect().top+window.pageYOffset-110;window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}
 });
 function drawCart(){
   cartBadge();var sum=0;
@@ -1472,6 +1567,37 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
     var u=location.host+location.pathname+location.search;
     return "intent://"+u+"#Intent;scheme="+location.protocol.replace(":","")+";package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
   }
+  function diagnose(){
+    var out=[],add=function(ok,t){out.push((ok?"\u2713 ":"\u2717 ")+t)},ua=navigator.userAgent;
+    var chrome=/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|; wv\)|Firefox|FBAN|FBAV|Instagram/.test(ua);
+    add(window.isSecureContext,"Secure https connection");
+    add(chrome,"Regular Chrome browser"+(chrome?"":" (open the page in the Chrome app)"));
+    var ml=document.querySelector("link[rel=manifest]");add(!!ml,"Manifest is linked");
+    var p=ml?fetch(ml.href,{cache:"no-store"}).then(function(r){add(r.ok,"Manifest loads (status "+r.status+")");return r.ok?r.json():null}).catch(function(){add(false,"Manifest could not be loaded");return null}):Promise.resolve(null);
+    return p.then(function(m){
+      if(!m)return;
+      add(!!(m.name||m.short_name),"App name is set");
+      add(["standalone","fullscreen","minimal-ui"].indexOf(m.display)>-1,"Display mode is app-like");
+      add(!!m.start_url,"Start page is set");
+      return Promise.all((m.icons||[]).map(function(i){return new Promise(function(res){var im=new Image();im.onload=function(){res([i,true,im.naturalWidth])};im.onerror=function(){res([i,false,0])};im.src=new URL(i.src,ml.href).href})})).then(function(rs){
+        rs.forEach(function(r){add(r[1],"Icon "+r[0].src+(r[1]?" loads":" is missing or broken"))});
+        add(rs.some(function(r){return r[1]&&r[2]>=192}),"A 192px icon loads");add(rs.some(function(r){return r[1]&&r[2]>=512}),"A 512px icon loads")})
+    }).then(function(){
+      return navigator.serviceWorker?navigator.serviceWorker.getRegistration().then(function(g){add(!!(g&&(g.active||g.waiting)),"Service worker is running")}):add(false,"Service worker supported")
+    }).then(function(){add(!!(dip||window.__dip),"Chrome has offered the install prompt");return out})
+  }
+  function showReport(n,lead){
+    n.hidden=false;n.innerHTML="";var p=document.createElement("div");p.innerHTML=lead;n.appendChild(p);
+    var u=document.createElement("div");u.style.marginTop="8px";u.textContent="Checking your setup...";n.appendChild(u);
+    diagnose().then(function(out){u.textContent="";var bad=out.filter(function(l){return l.charAt(0)==="\u2717"});
+      out.forEach(function(l){var d=document.createElement("div");d.textContent=l;d.style.cssText="font-size:13px;margin-top:3px;"+(l.charAt(0)==="\u2717"?"font-weight:800":"");u.appendChild(d)});
+      var s=document.createElement("div");s.style.cssText="margin-top:10px;font-weight:700";
+      var iconBad=bad.some(function(l){return /Icon|icon/.test(l)}),onlyPrompt=bad.length===1&&/install prompt/.test(bad[0]);
+      s.textContent=iconBad?"Fix: the icon files are not reaching the site. Upload the public/img folder to GitHub, redeploy, then try again.":
+        (onlyPrompt?"Everything is ready. In Chrome tap the menu (3 dots) and choose Install app. If it only shows Add to Home screen, reload once and wait a few seconds.":
+        (bad.length?"Fix the items marked with a cross, then reload this page.":"All checks passed. Tap the Chrome menu and choose Install app."));
+      u.appendChild(s)}).catch(function(){u.textContent="Could not run the check."})
+  }
   function showHelp(n,html){n.hidden=false;n.innerHTML=html}
   function doInstall(n){
     dip=dip||window.__dip;
@@ -1479,18 +1605,19 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
     if(window.isSecureContext===false)return showHelp(n,"Chrome can only install apps from a secure link. Open the address that starts with https:// and try again.");
     if(ios)return showHelp(n,"On iPhone: open this page in Safari, tap the Share icon, then choose Add to Home Screen.");
     if(android){
-      showHelp(n,"Chrome did not offer the install prompt. If this page is open inside another app or a preview window, <a href=\""+chromeIntent()+"\" style=\"color:inherit;font-weight:800;text-decoration:underline\">open it in Chrome</a> and tap Install again. Already in Chrome? Tap the menu (3 dots) and choose Install app or Add to Home screen. If you just uninstalled the app, reload this page first.");
+      showReport(n,"Chrome did not show the install prompt yet. If this page is open inside another app or a preview window, <a href=\""+chromeIntent()+"\" style=\"color:inherit;font-weight:800;text-decoration:underline\">open it in Chrome</a> and tap Install again.");
       return;
     }
-    showHelp(n,"Use your browser menu and choose Install app or Add to Home screen. If you just uninstalled the app, wait a minute or reload this page first.");
+    showReport(n,"Use your browser menu and choose Install app or Add to Home screen.");
   }
   $("icardbtn").onclick=function(){doInstall(icn)};
+  window.lvInstall=function(){go("home");ic.hidden=false;doInstall(icn);try{ic.scrollIntoView({behavior:"smooth",block:"center"})}catch(x){}};
   $("installbtn").onclick=function(){doInstall(note)};
   var q=new URLSearchParams(location.search).get("ref");if(q&&$("rin"))$("rin").value=q.toUpperCase().slice(0,20);
   if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){})});
 })();
 var DB=null,UID=null,CODE='',PR=null;
-function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
+function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,fp:FP,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
 function drawR(n,docs,bought){bought=bought||0;$('nref').textContent=n;$('rcount').textContent=n;$('eref').textContent='$'+bought;document.querySelector('#refer .list').innerHTML=n?docs.map(function(d,i){var ok=d.bought!==false&&(d.bought||!window.LNAPI);return '<div class="row"><div><b>Friend '+(i+1)+'</b><span>'+(ok?'Bought a course with your code':'Joined. You earn $1 when they buy a course')+'</span></div><div class="tag '+(ok?'ok':'wait')+'">'+(ok?'+$1':'Waiting')+'</div></div>'}).join(''):'<div class="row"><span>No referrals yet. Share your code and earn $1 when a friend buys a course.</span></div>'}
 async function sync(){$('code').textContent=CODE;paintLink();if(window.LNAPI){try{var rf=await window.LNAPI('/api/referrals',{});showBal();drawR(rf.joined,rf.list,rf.bought)}catch(e){drawR(0,[])}return}var q=await DB.collection('refs/'+CODE+'/uses').get(),n=q.size;if(n>(PR.claimed||0)){bal+=n-(PR.claimed||0);PR.claimed=n;saveP()}showBal();drawR(n,q.docs,n)}
 drawR(0,[]);
@@ -1506,7 +1633,7 @@ $('rbtn').onclick=async function(){
   var U=await claude.use('user'),d=await claude.use('db');if(!U||!d)return;
   UID=await U.id();if(!UID)return;DB=d;
   var s=await DB.doc('data/users/'+UID+'/profile').get(),p=s.exists?s.data():{};
-  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';NT=p.nt||{};INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
+  PR={claimed:p.claimed||0,used:p.used||''};owned=p.owned||[];prog=p.prog||{};DN=p.dn||{};PRA=p.pra||{};CN=p.name||'';NT=p.nt||{};FP=p.fp||{};INT=p.int;DLY=p.dly||{};mergeLocal();if(p.set){ST=Object.assign(ST,p.set);applySettings();try{localStorage.setItem('ln_settings',JSON.stringify(ST))}catch(e){}}try{var rs=await DB.doc('reviews/'+UID).get();RV=rs.exists?rs.data():{}}catch(x){}if(typeof p.bal==='number')bal=p.bal;
   CODE=p.code;if(!CODE){CODE='LN-'+Math.random().toString(36).slice(2,8).toUpperCase();await DB.doc('codes/'+CODE).set({owner:UID})}
   saveP();await sync();drawCourses();drawCart();drawHome();welcomeOnce();
 }catch(x){}})();
