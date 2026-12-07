@@ -35,7 +35,7 @@ function draw(d){
   d.list.sort(function(a,b){return (a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.at-a.at}).forEach(function(x){
     var note=h('input',{placeholder:'Note to learner (optional)','aria-label':'Note'});
     function dec(st){api('/api/merchant/payout',{code:x.code,status:st,note:note.value}).then(load).catch(function(e){alert(e.message)})}
-    var k=[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'For '+x.learner+' - '+new Date(x.at).toLocaleString()}),x.ghs?h('div',{text:'Pay the learner '+cedi(x.ghs)+' ($'+x.amount+' at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('span'),h('div',{text:'Send to: '+x.details}),h('span',{class:'tag',text:x.status==='paid'?'Paid':x.status==='rejected'?'Rejected':'Waiting for you'})];
+    var k=[h('b',{text:x.code+' - $'+x.amount}),h('div',{class:'mute',text:'For '+x.learner+' - '+new Date(x.at).toLocaleString()}),x.ghs?h('div',{text:'Pay the learner '+cedi(x.ghs)+' ($'+x.net+' after the $'+x.fee+' fee, at '+cedi(x.rate)+' per $1)',style:'font-weight:700;margin:4px 0'}):h('div',{text:'Pay the learner $'+x.net+' ($'+x.fee+' fee already taken)',style:'font-weight:700;margin:4px 0'}),h('div',{text:'Send to: '+x.details}),h('span',{class:'tag',text:x.status==='paid'?'Paid':x.status==='rejected'?'Rejected':'Waiting for you'})];
     if(x.status==='pending'){k.push(note);k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'I have sent the money',on:function(){if(confirm('Confirm you sent '+(x.ghs?cedi(x.ghs):'$'+x.amount)+' to this learner?'))dec('paid')}}),h('button',{class:'no',text:'Cannot pay this',on:function(){dec('rejected')}})]))}
     app.appendChild(h('div',{class:'card'},k));
   });

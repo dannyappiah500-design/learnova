@@ -1,4 +1,4 @@
-const V="learnova-v4",B=self.registration.scope,SHELL=["./","index.html","manifest.webmanifest","img/icon.png","img/icon-512.png","img/signature.png"].map(x=>new URL(x,B).href);
+const V="learnova-v7",B=self.registration.scope,SHELL=["./","index.html","manifest.webmanifest","img/icon.png","img/icon-512.png","img/signature.png"].map(x=>new URL(x,B).href);
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

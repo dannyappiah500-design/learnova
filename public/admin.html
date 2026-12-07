@@ -48,7 +48,7 @@ function draw(){
     Y.forEach(function(x){
       var n=h('input',{placeholder:'Note to learner (optional)','aria-label':'Note'});
       function dec(st){api('/api/admin/payout',{code:x.code,status:st,note:n.value}).then(load).catch(function(e){alert(e.message)})}
-      var k=[h('b',{text:x.code+' - $'+x.amount+(x.ghs?' = GH\u00a2'+x.ghs.toFixed(2)+' at '+x.rate:'')}),h('div',{class:'mute',text:x.email+' - '+new Date(x.at).toLocaleString()}),h('div',{text:'Offered to merchant: '+(x.merchantName||'none')+' - send to: '+x.details}),h('span',{class:'tag',text:x.status})];
+      var k=[h('b',{text:x.code+' - $'+x.amount+' (fee $'+(x.fee||0)+', pay $'+(x.net!==undefined?x.net:x.amount)+')'+(x.ghs?' = GH\u00a2'+x.ghs.toFixed(2)+' at '+x.rate:'')}),h('div',{class:'mute',text:x.email+' - '+new Date(x.at).toLocaleString()}),h('div',{text:'Offered to merchant: '+(x.merchantName||'none')+' - send to: '+x.details}),h('span',{class:'tag',text:x.status})];
       if(x.status==='pending'){k.push(n);k.push(h('div',{class:'row'},[h('button',{class:'ok',text:'I have paid this',on:function(){dec('paid')}}),h('button',{class:'no',text:'Reject',on:function(){dec('rejected')}})]))}
       app.appendChild(h('div',{class:'card'},k));
     });

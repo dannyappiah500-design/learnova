@@ -313,6 +313,19 @@ h1,h2,h3{letter-spacing:-.02em}
 #refer .rcode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-left:6px;color:#9a9da3;font-size:14px;font-weight:600}
 #refer .rcode b{color:#fff;letter-spacing:1.5px;margin-left:6px}
 #refer .rcode .mini{background:#2a2c30;color:#fff}
+#home .icard{position:relative;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 8px 24px #0a78cc26}
+#home .icard[hidden]{display:none}
+#home .icard .ilogo{display:block;height:30px;width:auto;margin:0 0 12px}
+#home .icard .ilb{display:none}
+:root[data-theme="light"] #home .icard .ilb{display:block}
+:root[data-theme="light"] #home .icard .ilw{display:none}
+#home .icard .irow{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+#home .icard .irow img{flex:none;border-radius:14px}
+#home .icard b{display:block;font-size:17px}
+#home .icard .irow span{display:block;margin-top:2px;color:var(--mute);font-size:13.5px;font-weight:600;line-height:1.4}
+#home .icard .inote{margin:12px 2px 0;color:var(--mute);font-size:13.5px;font-weight:600;line-height:1.5}
+#home .icard .ix{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+@media (min-width:900px){#home .icard{grid-column:1/-1}}
 #refer .rapp{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px}
 #refer .rapprow{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 #refer .rapprow img{flex:none;border-radius:14px}
@@ -364,6 +377,14 @@ h1,h2,h3{letter-spacing:-.02em}
   </div>
   <div class="pcard" id="learn"></div>
   <div id="dcard"></div>
+  <div class="icard" id="icard" hidden>
+    <button class="ix" id="iclose" aria-label="Dismiss">&times;</button>
+    <img class="ilogo ilw" src="img/logo-white.png" alt="learnOVA">
+    <img class="ilogo ilb" src="img/logo-blue.png" alt="learnOVA">
+    <div class="irow"><img src="img/icon.png" alt="" width="56" height="56"><div><b>Install the learnOVA app</b><span>Add it to your home screen. It opens full screen like any other app.</span></div></div>
+    <button class="btn" id="icardbtn">Install app</button>
+    <p class="inote" id="icardnote" hidden></p>
+  </div>
   <h3 class="sech">Explore</h3>
   <div class="tiles">
     <button class="tile ph ph1" data-go="courses"><span>Browse courses<small>Beginner to mastery</small></span></button>
@@ -787,17 +808,18 @@ document.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('pop').classList.contains('on')){pop(false);$('avbtn').focus()}if($('wpop').classList.contains('on')){popw(false);$('walbtn').focus()}}});
 var EARN;
 function showBal(){$('bal').textContent='$'+((typeof EARN==='number')?EARN:bal).toFixed(2)}
+var CFEE=1;
 function drawCash(){
-  $('cash').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('coins','Cash out','Withdraw your referral earnings')+'<div id="cb"><div class="mute">Loading...</div></div>';
+  $('cash').innerHTML='<button class="chip" data-go="home">Back</button>'+banner('coins','Cash out','Withdraw from your wallet')+'<div id="cb"><div class="mute">Loading...</div></div>';
   wapi('/api/cashout/mine').then(function(d){
-    EARN=d.balance;showBal();
-    $('cb').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Available: $'+d.available.toFixed(2)+'</h2><p>You earn $1 when a friend who signs up with your code buys a course. The minimum cash out is $'+d.min+'.</p></div><input id="ca" class="fld" type="number" min="'+d.min+'" max="'+d.available+'" placeholder="Amount in dollars" aria-label="Amount"><div id="cghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><textarea id="cd" class="fld" rows="2" placeholder="Where to send it, e.g. mobile money number and name, or bank details" aria-label="Payout details"></textarea>'+mpick(d.merchants||[],'mer','Choose a merchant to pay you','buy')+'<button class="btn" data-co="1">Request cash out</button><h3>Your requests</h3>'+(d.payouts.length?d.payouts.map(function(p){return '<div class="row" style="display:block"><b>$'+p.amount+(p.ghs?' ('+cedi(p.ghs)+')':'')+' - '+p.code+'</b><br><span>'+({pending:'Waiting for '+esc2(p.merchant||'the merchant'),paid:'Paid by '+esc2(p.merchant||'the merchant'),rejected:'Rejected'})[p.status]+(p.note?': '+esc2(p.note):'')+'</span></div>'}).join(''):'<div class="mute">No requests yet.</div>');
+    EARN=d.balance;CFEE=d.feePct||0;showBal();
+    $('cb').innerHTML='<div class="hero" style="margin-bottom:14px"><h2>Wallet: $'+d.available.toFixed(2)+'</h2><p>You can withdraw any amount from your wallet, including deposits, referral earnings and sales. A '+d.feePct+'% fee is taken from each cash out. The minimum is $'+d.min+'.</p></div><input id="ca" class="fld" type="number" min="'+d.min+'" max="'+d.available+'" placeholder="Amount in dollars" aria-label="Amount"><div id="cghs" style="margin:4px 6px 8px;font-weight:700" aria-live="polite"></div><textarea id="cd" class="fld" rows="2" placeholder="Where to send it, e.g. mobile money number and name, or bank details" aria-label="Payout details"></textarea>'+mpick(d.merchants||[],'mer','Choose a merchant to pay you','buy')+'<button class="btn" data-co="1">Request cash out</button><h3>Your requests</h3>'+(d.payouts.length?d.payouts.map(function(p){return '<div class="row" style="display:block"><b>$'+p.amount+(p.ghs?' ('+cedi(p.ghs)+')':'')+' - '+p.code+'</b><br><span>You get $'+(+p.net).toFixed(2)+' after a $'+(+p.fee).toFixed(2)+' fee</span><br><span>'+({pending:'Waiting for '+esc2(p.merchant||'the merchant'),paid:'Paid by '+esc2(p.merchant||'the merchant'),rejected:'Rejected'})[p.status]+(p.note?': '+esc2(p.note):'')+'</span></div>'}).join(''):'<div class="mute">No requests yet.</div>');
   }).catch(function(e){$('cb').innerHTML='<div class="row"><span>'+esc2(e.message)+'</span></div>'});
 }
 function cedi(n){return 'GH\u00a2'+(+n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
 function mpick(L,nm,h3,kind){nm=nm||'mer';return '<h3>'+(h3||'Choose a merchant to pay you')+'</h3>'+(L.length?L.map(function(m,i){var r=+(m[kind||'buy'])||0;return '<label class="row" style="margin-top:8px"><input type="radio" name="'+nm+'" value="'+att(m.id)+'" data-rate="'+r+'"'+(i===0?' checked':'')+'><div style="margin-left:10px"><b>'+esc2(m.name)+'</b><span>'+esc2(m.info)+'</span>'+(r?'<span style="display:block;color:var(--text);font-weight:700;margin-top:2px">'+(kind==='sell'?'You pay ':'You get ')+cedi(r)+' for $1</span>':'')+'</div></label>'}).join(''):'<div class="mute">No merchant is available yet. Please check back soon.</div>')}
-function ghsLine(amtId,nm,boxId,verb){var a=$(amtId),b=$(boxId);if(!a||!b)return;var r=document.querySelector('input[name='+nm+']:checked'),rate=r?+r.dataset.rate:0,v=+a.value;b.textContent=(v>0&&rate>0)?verb+' '+cedi(Math.round(v*rate*100)/100)+' (at '+cedi(rate)+' per $1)':(r&&!rate?'This merchant has not set a cedi rate yet.':'')}
-function ghsAll(){ghsLine('da','dmer','dghs','You pay');ghsLine('ca','mer','cghs','You receive')}
+function ghsLine(amtId,nm,boxId,verb,fp){var a=$(amtId),b=$(boxId);if(!a||!b)return;var r=document.querySelector('input[name='+nm+']:checked'),rate=r?+r.dataset.rate:0,v=+a.value,fee=fp?Math.round(v*fp)/100:0,n=Math.round((v-fee)*100)/100,pre=(fp&&v>0)?'Fee $'+fee.toFixed(2)+'. You get $'+n.toFixed(2)+(rate>0?' = ':'.'):'';b.textContent=(v>0&&rate>0)?(pre||verb+' ')+cedi(Math.round(n*rate*100)/100)+' (at '+cedi(rate)+' per $1)':(pre?pre:(r&&!rate?'This merchant has not set a cedi rate yet.':''))}
+function ghsAll(){ghsLine('da','dmer','dghs','You pay');ghsLine('ca','mer','cghs','You receive',CFEE)}
 document.addEventListener('input',ghsAll);document.addEventListener('change',ghsAll);
 function drawLearn(){
   var o=courses.filter(function(c){return owned.indexOf(c.id)>-1}),tot=o.length*4,got=o.reduce(function(a,c){return a+Math.min(4,prog[c.id]||0)},0),pct=tot?Math.round(100*got/tot):0,mx=o.reduce(function(a,c){return Math.max(a,prog[c.id]||0)},0),C=2*Math.PI*54;
@@ -852,7 +874,7 @@ function brain(q){
   if(/recommend|what should|which course|suggest|learn|begin/.test(t))return recommend(t);
   if(/pay|buy|purchase|checkout|order/.test(t))return 'Add a course to your cart (open it from your profile menu, the avatar at the top left) and pay from your wallet. You cannot pay for a course directly: tap Deposit on Home, pick a merchant, send them the money and wait for the admin to approve. Then your wallet is topped up and you can buy.';
   if(/refer|invite|code|friend|earn/.test(t))return 'Share your code from the avatar menu under Refers. You earn $1 when a friend signs up with it and buys a course, and they get 15% off their first course.';
-  if(/cash|withdraw|payout/.test(t))return 'Open Cash out on Home, pick a merchant, enter the amount (minimum $5) and where to send it. The merchant sends the money and approves it.';
+  if(/cash|withdraw|payout/.test(t))return 'Open Cash out on Home, pick a merchant, enter the amount (minimum $5) and where to send it. You can withdraw your whole wallet, with a 1% fee. The merchant sends the money and approves it.';
   if(/practical|task|assignment/.test(t))return 'Each level has a practical. Do the task for real, then write at least 30 characters about what you did and found. All topics must be done before the test.';
   if(/test|quiz|exam|fail|pass/.test(t))return 'Finish every topic first, then take the level test. You need every answer right to unlock the next level, and you can retake it as often as you like.';
   if(/certif/.test(t))return 'Pass all 4 levels of a course to earn its certificate. Find it under the avatar menu in Certification, where you can also download it.';
@@ -1432,16 +1454,28 @@ $("rtrack").onclick=function(){$("rlisthead").scrollIntoView({behavior:"smooth",
 (function(){
   var dip=null,sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var box=$("rapp"),note=$("installnote");
+  var ic=$("icard"),icn=$("icardnote"),gone=false;
+  try{gone=localStorage.getItem("lv-install-x")==="1"}catch(x){}
   if(sa)box.hidden=true;
+  ic.hidden=sa||gone;
+  $("iclose").onclick=function(){ic.hidden=true;try{localStorage.setItem("lv-install-x","1")}catch(x){}};
   addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
-  addEventListener("appinstalled",function(){box.hidden=true;toast("learnOVA installed")});
-  $("installbtn").onclick=function(){
+  addEventListener("appinstalled",function(){box.hidden=true;ic.hidden=true;toast("learnOVA installed")});
+  var inapp=/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|WhatsApp|Telegram|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|Line\/|; wv\)|\bwv\b/i.test(navigator.userAgent);
+  function installHelp(){
+    if(window.isSecureContext===false)return "Chrome can only install apps from a secure link. Open the address that starts with https:// and try again.";
+    if(ios)return "On iPhone: open this page in Safari, tap the Share icon, then choose Add to Home Screen.";
+    if(inapp)return "You are inside another app's browser (WhatsApp, Instagram, Telegram...), which cannot install apps. Tap the menu (3 dots), choose Open in Chrome, then tap Install again.";
+    return "Tap the Chrome menu (3 dots) and choose Install app or Add to Home screen. If you just uninstalled the app, wait a minute or reload this page first.";
+  }
+  function doInstall(n){
     if(dip){var p=dip;dip=null;p.prompt();p.userChoice.catch(function(){});return}
-    note.hidden=false;
-    note.textContent=ios?"On iPhone: tap the Share icon in Safari, then choose Add to Home Screen.":"Open your browser menu and choose Install app or Add to Home screen. If you don't see it, open this page in Chrome or Edge.";
-  };
+    n.hidden=false;n.textContent=installHelp();
+  }
+  $("icardbtn").onclick=function(){doInstall(icn)};
+  $("installbtn").onclick=function(){doInstall(note)};
   var q=new URLSearchParams(location.search).get("ref");if(q&&$("rin"))$("rin").value=q.toUpperCase().slice(0,20);
-  if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+  if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){})});
 })();
 var DB=null,UID=null,CODE='',PR=null;
 function saveP(){if(!DB||!PR)return;DB.doc('data/users/'+UID+'/profile').set({owned:owned,prog:prog,dn:DN,pra:PRA,nt:NT,int:INT,dly:DLY,set:ST,name:CN,bal:bal,claimed:PR.claimed||0,used:PR.used||'',code:CODE}).catch(function(){})}
