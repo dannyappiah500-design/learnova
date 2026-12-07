@@ -21,7 +21,24 @@ function notify(subject,rows){
     .then(x=>{if(!x.ok)x.text().then(t=>console.log('Resend error',x.status,t.slice(0,200)))}).catch(e=>console.log('Resend failed',e.message));
 }
 const emailOf=u=>(db.users[u]&&db.users[u].email)||'unknown';
-let t=null;function save(){clearTimeout(t);t=setTimeout(()=>fs.writeFile(DATA,JSON.stringify(db),()=>{}),200)}
+// ---- Storage. Render free instances lose local files whenever they sleep or redeploy, so when
+// SUPABASE_URL and SUPABASE_KEY are set, the whole database is also kept in Supabase (free) and reloaded at startup.
+const SB_URL=(process.env.SUPABASE_URL||'').replace(/\/+$/,''),SB_KEY=process.env.SUPABASE_KEY||'',SB=!!(SB_URL&&SB_KEY);
+const sbH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
+async function sbLoad(){const r=await fetch(SB_URL+'/rest/v1/learnova_kv?id=eq.main&select=data',{headers:sbH()});if(!r.ok)throw new Error('Supabase load '+r.status+' '+(await r.text()).slice(0,200));const j=await r.json();return j.length?j[0].data:null}
+async function sbPut(){const r=await fetch(SB_URL+'/rest/v1/learnova_kv?on_conflict=id',{method:'POST',headers:Object.assign(sbH(),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:'main',data:db})});if(!r.ok)throw new Error('Supabase save '+r.status+' '+(await r.text()).slice(0,200))}
+let rt=null,rBusy=false,rDirty=false,storeReady=!SB;
+function remoteSave(delay){if(!SB||!storeReady)return;rDirty=true;if(rBusy||rt)return;rt=setTimeout(async()=>{rt=null;if(!rDirty)return;rDirty=false;rBusy=true;let ok=true;try{await sbPut()}catch(e){ok=false;rDirty=true;console.error(e.message)}rBusy=false;if(rDirty)remoteSave(ok?1000:5000)},delay||1000)}
+async function initStore(){
+  if(!SB){console.log('Storage: local file only (set SUPABASE_URL and SUPABASE_KEY to keep data across Render restarts)');return}
+  let last;for(let i=0;i<6;i++){try{const d=await sbLoad();
+      if(d&&d.users){db=d;console.log('Storage: loaded '+Object.keys(db.users||{}).length+' users from Supabase')}
+      else{console.log('Storage: Supabase is empty, saving current data');await sbPut()}
+      storeReady=true;return}catch(e){last=e;console.error('Storage retry '+(i+1)+': '+e.message);await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+  console.error('Storage: cannot reach Supabase, stopping so data is not overwritten.');throw last}
+let t=null;function save(){clearTimeout(t);t=setTimeout(()=>fs.writeFile(DATA,JSON.stringify(db),()=>{}),200);remoteSave()}
+let closing=false;async function flush(){if(closing)return;closing=true;if(storeReady)try{fs.writeFileSync(DATA,JSON.stringify(db))}catch(e){}if(SB&&storeReady){try{await sbPut()}catch(e){console.error(e.message)}}process.exit(0)}
+process.on('SIGTERM',flush);process.on('SIGINT',flush);
 
 // ---- Course fusion: 22 courses became 15. Saved progress, notes, practicals, reviews and chat rooms move to the fused course.
 // [retired id] -> [fused course, offset]: the retired course's topics now follow the first course's 5 items in each level.
@@ -585,7 +602,7 @@ function api(q,r,j){
   send(r,404,{error:'Not found'});
 }
 
-http.createServer((q,r)=>{
+const server=http.createServer((q,r)=>{
   if(q.url.startsWith('/api/')){
     let b='';q.on('data',d=>{b+=d;if(b.length>1e6)q.destroy()});
     q.on('end',()=>{let j={};try{j=JSON.parse(b||'{}')}catch(e){}try{api(q,r,j)}catch(e){console.error(e);if(!r.headersSent)send(r,500,{error:'Server error'});else r.end()}});return;
@@ -601,4 +618,5 @@ http.createServer((q,r)=>{
     const b=path.basename(p);if(b==='sw.js'||b==='manifest.webmanifest'||b==='index.html'){h['Cache-Control']='no-cache';if(b==='sw.js')h['Service-Worker-Allowed']='/'}
     r.writeHead(200,h);r.end(d);
   });
-}).listen(PORT,()=>console.log('learnOVA running on port '+PORT));
+});
+initStore().then(()=>server.listen(PORT,()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));

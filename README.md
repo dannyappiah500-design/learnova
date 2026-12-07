@@ -124,3 +124,26 @@ In **Community**, the **Classes** tab lets any signed in user be a teacher:
 - Each class has a **Board** (the teacher posts announcements and assignments with an optional due date), a class **Chat**, and for the teacher a **Students** page.
 - Teachers can remove students, close a class to new students, make a new code (the old one stops working) or delete the class. Students can leave. A teacher can run up to 10 classes and a class holds up to 200 students.
 - Class chat messages have a **Report** button. Reports reach the admin page with the other reports.
+
+## Keep your data when Render sleeps (Supabase, free)
+
+Render's free plan wipes local files on every sleep or redeploy. To keep accounts and progress:
+
+1. Create a free project at supabase.com.
+2. In the SQL editor run:
+
+```sql
+create table if not exists learnova_kv (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table learnova_kv enable row level security;
+```
+
+3. In Render, open your service, then Environment, and add:
+   - `SUPABASE_URL` = your project URL (Project Settings, API), for example https://abcd.supabase.co
+   - `SUPABASE_KEY` = the `service_role` secret key (Project Settings, API). Keep it private. It is only used on the server.
+4. Redeploy. The log should say `Storage: loaded N users from Supabase` or `Supabase is empty, saving current data`.
+
+If Supabase cannot be reached at startup the server stops instead of starting empty, so your data is never overwritten.
