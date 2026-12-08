@@ -8,7 +8,7 @@
 - Topic completions show a congratulations card with a checkmark and optional earned animal cards, without a robot. Passed course levels celebrate with the humanoid robot.
 - Profile includes About us and a dedicated “Chat with learnOVA bot” action; the chat fills the desktop or mobile screen.
 - The existing offline bot retains jokes, quizzes and app actions, and now answers matching questions from the installed lesson library. It is not a general-purpose online AI service and no AI subscription or key is required.
-- Eight original animal portrait avatars: wolf, snake, lion, tiger, fox, bear, eagle and panther. Legacy avatar selections remain readable and fall back to wolf until changed.
+- Eight original esports-mascot style avatars (wolf, snake, lion, tiger, fox, bear, eagle, panther): bold black outline with light rim, cel-shaded fur, angry slanted eyes with glowing blue irises and fangs. Legacy avatar selections remain readable and fall back to wolf until changed.
 - Six new collectible wild-animal cards, with local illustrated animal portraits on earned cards.
 - Two additional games: Knowledge Safari and Math Quest. All four games have Beginner, Normal and Advanced difficulty settings. The new games have 225 independently authored question entries, including explanations, source/further-reading links and random ten-question rounds.
 - Brain Sprint time allowance: 25 seconds for Beginner, 18 for Normal, 12 for Advanced. Animal Memory Match: 4, 6 or 8 pairs respectively.
