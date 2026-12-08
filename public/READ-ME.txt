@@ -1,0 +1,13 @@
+learnOVA — image-fixed frontend preview
+
+1. Extract this ZIP completely.
+2. Open preview.html in your browser.
+3. Keep the photos folder next to preview.html.
+
+All 19 photos are included locally and work without an internet connection.
+The 684 topic views reuse those photos across related subjects.
+Home, course navigation, expandable lessons and the sample bot chat work offline.
+Source-credit and Instagram links still require internet.
+Payments, login and saved progress are preview-only.
+
+Do not open preview.html from inside the unextracted ZIP.
