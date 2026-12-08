@@ -432,14 +432,16 @@ h1,h2,h3{letter-spacing:-.02em}
 #vmodal .vyt{color:#fff;font-weight:700;text-decoration:underline;padding:10px 4px}
 #vmodal .vnote{color:#9fb3c8;font-size:13px;line-height:1.5;margin:10px 2px 0}
 </style>
+<link rel="stylesheet" href="enhancements.css">
+<link rel="stylesheet" href="interactive-ui.css">
 </head>
 <body>
 <div class="app">
 
 <!-- HOME -->
 <section class="view on" id="home">
-  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="wm">learnOVA</span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$60.00</b></button></div>
-  <div class="hh ph ph3" id="hhero">
+  <div class="top"><button class="av" id="avbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu" style="cursor:pointer;color:inherit;font-family:inherit;font-size:16px;font-weight:800">K<span class="abadge" id="abadge" aria-hidden="true"></span></button><span class="wm brand-logo"><img src="img/logo-white.png" alt="learnOVA"></span><button class="wpill" id="walbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Learning wallet menu"><span>Learning wallet</span><b id="bal">$60.00</b></button></div>
+  <div class="hh" id="hhero">
     <h2 id="hgreet">Welcome back</h2><p id="hp">Buy a course to start learning</p>
     <div class="bar"><i id="prog"></i></div>
     <div style="height:12px"></div>
@@ -449,9 +451,9 @@ h1,h2,h3{letter-spacing:-.02em}
   <div id="dcard"></div>
   <div class="icard" id="icard" hidden>
     <button class="ix" id="iclose" aria-label="Dismiss">&times;</button>
-    <img class="ilogo ilw" src="img/logo-white.png" alt="learnOVA" onerror="this.style.display='none'">
-    <img class="ilogo ilb" src="img/logo-blue.png" alt="learnOVA" onerror="this.style.display='none'">
-    <div class="irow"><img src="/img/icon.png" alt="" width="56" height="56" onerror="this.style.display='none'"><div><b>Install the learnOVA app</b><span>Add it to your home screen. It opens full screen like any other app.</span></div></div>
+    <img class="ilogo ilw" src="img/logo-white.png" alt="learnOVA">
+    <img class="ilogo ilb" src="img/logo-blue.png" alt="learnOVA">
+    <div class="irow"><img src="/img/icon.png" alt="" width="56" height="56"><div><b>Install the learnOVA app</b><span>Add it to your home screen. It opens full screen like any other app.</span></div></div>
     <button class="btn" id="icardbtn">Install app</button>
     <p class="inote" id="icardnote" hidden></p>
   </div>
@@ -564,7 +566,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <div class="chat" id="chat" role="dialog" aria-label="Chat with learnOVA"><div class="chead"><b>learnOVA, your study buddy</b><button id="cvoice" aria-pressed="true" aria-label="Turn learnOVA voice off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="cclose" aria-label="Close chat">&times;</button></div><div id="cmsgs" aria-live="polite"></div><div class="cchips" id="cchips"><button>Quiz me</button><button>Play a game</button><button>Free courses</button><button>Install the app</button><button>Tell me a joke</button><button>What should I learn?</button><button>My progress</button><button>How do I pay?</button><button>How do I earn $1?</button><button>Certificates</button></div><div class="cin"><input id="cin" placeholder="Ask learnOVA anything..." aria-label="Message" autocomplete="off"><button id="cmic" class="mic" aria-label="Speak your question"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="csend">Send</button></div></div>
 <div class="toast" id="toast"></div>
 
-<nav class="nav" id="nav" aria-label="Main"><span class="wm sblogo">learnOVA</span>
+<nav class="nav" id="nav" aria-label="Main"><span class="wm sblogo brand-logo"><img src="img/logo-white.png" alt="learnOVA"></span>
   <button class="on" data-go="home"><i><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></i>Home</button>
   <button data-go="courses"><i><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg></i>Courses</button>
   <button data-go="work"><i><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/></svg></i>Work</button>
@@ -761,9 +763,10 @@ function wsheet(){
   dl(c.t.replace(/\W+/g,'-')+'-'+LV[cur.lv]+'-worksheet.txt',t)
 }
 /* Certificate: blue page, plain learnOVA wordmark, light ribbon and seal. Drawn on a canvas so the screen and the PNG match. */
-var CSIG=null;
+var CSIG=null,CLOGO=null;
 function certFonts(cb){
   var f=document.fonts,jobs=[new Promise(function(r){if(CSIG){r();return}var i=new Image();i.onload=function(){CSIG=i;r()};i.onerror=function(){r()};i.src='img/signature.png'})];
+  jobs.push(new Promise(function(r){if(CLOGO){r();return}var im=new Image();im.onload=function(){CLOGO=im;r()};im.onerror=r;im.src='img/logo-white.png'}));
   if(f&&f.load)jobs.push(f.load('800 80px Lexend'),f.load('600 30px Lexend'),f.load('400 30px Lexend'));
   Promise.race([Promise.all(jobs.map(function(p){return Promise.resolve(p).catch(function(){})})),new Promise(function(r){setTimeout(r,1500)})]).then(function(){cb()},function(){cb()})}
 function certDraw(c){
@@ -772,7 +775,7 @@ function certDraw(c){
   g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=2;for(var r=70;r<=520;r+=42){g.beginPath();g.arc(330,430,r,0,7);g.stroke()}
   g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.strokeRect(24,24,W-48,H-48);
   g.textAlign='left';g.textBaseline='alphabetic';
-  g.fillStyle='#fff';g.font='800 96px '+SANS;g.fillText('learnOVA',90,170);
+  if(CLOGO){g.drawImage(CLOGO,90,103,480,480*CLOGO.height/CLOGO.width)}else{g.fillStyle='#fff';g.font='800 96px '+SANS;g.fillText('learnOVA',90,170)}
   g.fillStyle='#cfe8ff';g.font='400 26px '+SANS;g.fillText(new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),92,222);
   var nm=(CN||'Your name').trim(),fs=76;g.font='400 '+fs+'px '+SERIF;while(g.measureText(nm).width>740&&fs>34){fs-=2;g.font='400 '+fs+'px '+SERIF}
   g.fillStyle='#fff';g.fillText(nm,90,330);
@@ -783,9 +786,9 @@ function certDraw(c){
   var y2=466+Math.min(lines.length,2)*62+14;
   g.fillStyle='#cfe8ff';g.font='400 24px '+SANS;
   function wrap(t,max){var out=[''];t.split(' ').forEach(function(w){var x=(out[out.length-1]+' '+w).trim();if(g.measureText(x).width>max&&out[out.length-1])out.push(w);else out[out.length-1]=x});return out}
-  var cl=wrap('an online course by learnOVA, from Beginner to Mastery, with every test passed and every practical finished',730);cl.forEach(function(t,i){g.fillText(t,92,y2+20+i*34)});
-  var capEnd=y2+20+(cl.length-1)*34+10,sh=Math.min(122,742-(capEnd+10));
-  if(CSIG&&sh>=56){var sw=sh*CSIG.width/CSIG.height;g.drawImage(CSIG,96,742-sh,sw,sh)}
+  var cl=wrap('An online course by learnOVA. All level tests passed and practicals completed.',730);cl.forEach(function(t,i){g.fillText(t,92,y2+20+i*34)});
+  var capEnd=y2+20+(cl.length-1)*34+10,sh=70;
+  if(CSIG){var sw=Math.min(310,sh*CSIG.width/CSIG.height);g.drawImage(CSIG,96,670,sw,sh)}else{g.fillStyle='#fff';g.font='italic 34px '+SERIF;g.fillText('learnOVA',96,720)}
   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.moveTo(90,748);g.lineTo(420,748);g.stroke();
   g.fillStyle='#fff';g.font='600 24px '+SANS;g.fillText('learnOVA Learning Team',90,786);
   /* ribbon */
@@ -905,9 +908,9 @@ function drawLearn(){
   $('learn').innerHTML='<svg viewBox="0 0 140 140" width="104" height="104" style="flex:none" role="img" aria-label="Learning progress '+pct+' percent"><circle cx="70" cy="70" r="54" fill="none" style="stroke:var(--c2)" stroke-width="12"/><circle cx="70" cy="70" r="54" fill="none" stroke="#33aefd" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" style="fill:var(--text)" font-size="30" font-weight="800">'+pct+'%</text><text x="70" y="90" text-anchor="middle" style="fill:var(--mute)" font-size="11" font-weight="700">LEARNED</text></svg><div style="min-width:0"><div style="font-size:18px;font-weight:800;line-height:1.25">'+(tot?'Keep going, you are doing great':'Start your learning journey')+'</div><div class="mute" style="margin:4px 0 10px">'+(tot?got+' of '+tot+' levels passed':'Buy a course to begin')+'</div><div style="display:flex;flex-wrap:wrap;gap:5px">'+LV.map(function(n,i){var on=i<mx;return '<span class="lp" style="background:'+(on?'#33aefd':'var(--c2)')+';color:'+(on?'#06223d':'var(--mute)')+'">'+n+'</span>'}).join('')+'</div></div>';
 }
 var TP={1:'ph5',2:'python basics, debugging tools, tests and bug reports',12:'hazards and risk assessments plus passwords, phishing and incident response',13:'ph5',19:'ph5',3:'audiences, ads, honest affiliate reviews, tracking and campaign planning',4:'ph4',9:'ph4',11:'ph4',15:'listings and customers plus honest network marketing and team training',18:'ph4',20:'ph4'};
-var IMG={a:'img/tab-courses.jpg',b:'img/tab-mentor.jpg',c:'img/tab-live.jpg',d:'img/tab-work.jpg',e:'img/tab-skills.jpg'};
+var IMG={a:'img/tab-courses.svg',b:'img/tab-mentor.svg',c:'img/tab-live.svg',d:'img/tab-work.svg',e:'img/tab-skills.svg'};
 ['a','b','c','d','e'].forEach(function(k,i){document.documentElement.style.setProperty('--img'+(i+1),'url('+IMG[k]+')')});
-var CIM={aitool:'img/c-aitool.jpg',bba:'img/c-bba.jpg',canva:'img/c-canva.jpg',chinese:'img/c-chinese.jpg',content:'img/c-content.jpg',crypto:'img/c-crypto.jpg',cyber:'img/c-cyber.jpg',debug:'img/c-debug.jpg',digital:'img/c-digital.jpg',ecom:'img/c-ecom.jpg',finlit:'img/c-finlit.jpg',freelance:'img/c-freelance.jpg',french:'img/c-french.jpg',hs:'img/c-hs.jpg',network:'img/c-network.jpg',prompt:'img/c-prompt.jpg',python:'img/c-python.jpg',risk:'img/c-risk.jpg',trading:'img/c-trading.jpg',webdesign:'img/c-webdesign.jpg'};
+var CIM={aitool:'img/c-aitool.svg',bba:'img/c-bba.svg',canva:'img/c-canva.svg',chinese:'img/c-chinese.svg',content:'img/c-content.svg',crypto:'img/c-crypto.svg',cyber:'img/c-cyber.svg',debug:'img/c-debug.svg',digital:'img/c-digital.svg',ecom:'img/c-ecom.svg',finlit:'img/c-finlit.svg',freelance:'img/c-freelance.svg',french:'img/c-french.svg',hs:'img/c-hs.svg',network:'img/c-network.svg',prompt:'img/c-prompt.svg',python:'img/c-python.svg',risk:'img/c-risk.svg',trading:'img/c-trading.svg',webdesign:'img/c-webdesign.svg'};
 Object.keys(CIM).forEach(function(k){document.documentElement.style.setProperty('--ci-'+k,'url('+CIM[k]+')')});
 var LOGO={w:'img/logo-white.png',b:'img/logo-blue.png'};
 ['w','b'].forEach(function(k){document.documentElement.style.setProperty('--logo-'+k,'url('+LOGO[k]+')')});
@@ -1474,7 +1477,7 @@ var VW={};try{VW=JSON.parse(localStorage.getItem("ln_vw")||"{}")}catch(e){}
 function vids(c){
   var L=VID[c.id]||[];if(!L.length)return"";
   var h='<h3 class="vh">Watch and learn</h3><p class="mute" style="margin:0 2px 12px;font-size:14px">Watch a video here, then tap Back to course to carry on where you stopped.</p><div class="vgrid">';
-  L.forEach(function(v){h+='<button class="vcard" data-vid="'+v[0]+'" data-vt="'+v[1].replace(/"/g,"&quot;")+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+v[1]+(VW[v[0]]?' <em class="vw">Watched</em>':'')+'</span></button>'});
+  L.forEach(function(v){h+='<button class="vcard" data-vid="'+v[0]+'" data-vt="'+v[1].replace(/"/g,"&quot;")+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+v[1]+(VW[v[0]]?' <em class="vw">Watched</em>':'')+'</span></button>'});
   return h+'</div><a class="vmore" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(c.t+' for beginners')+'">More '+c.t+' videos on YouTube</a>'
 }
 var vLast=null;
@@ -1517,7 +1520,7 @@ $('player').addEventListener('click',function(e){
   else if(d.po){var a=d.po.split(':');cur.sel[+a[0]]=+a[1]}
   else if(d.ps){if(cur.sel.filter(function(x){return x!==undefined}).length<cur.q.length){toast('Answer every question');return}
     cur.sc=cur.q.filter(function(q,i){return q.o[cur.sel[i]]===q.a}).length;cur.ok=cur.sc===cur.q.length;
-    if(cur.ok&&(prog[cur.id]||0)===cur.lv){prog[cur.id]=cur.lv+1;saveP()}robo(cur.ok?'cheer':'hmm',cur.ok?'Level passed! Great work.':'Not yet. Review the lesson and try again.');cur.m='r'}
+    if(cur.ok&&(prog[cur.id]||0)===cur.lv){prog[cur.id]=cur.lv+1;saveP()}robo(cur.ok?'cheer':'hmm',cur.ok?'Level passed! Great work.':'Not yet. Review the lesson and try again.');if(cur.ok)celebrate({level:true,title:'Level complete!',msg:'You passed '+LV[cur.lv]+'. '+(cur.lv<3?'Your next level is unlocked.':'Your certificate is ready.')});cur.m='r'}
   else if(d.pn){cur.lv=Math.min(3,cur.lv+1);cur.m='o';cur.li=0}
   else if(d.pn2!==undefined){cur.li=+d.pn2;cur.m='l'}
   else if(d.po2){cur.m='o'}
@@ -1553,7 +1556,7 @@ function drawF(){
   }else{
     var i=fcur.i,t=c.topics[i],ok=done.indexOf(i)>-1;
     h+='<div class="lesson"><b>Topic '+(i+1)+' of '+c.topics.length+': '+t.t+'</b><br>'+t.x+'</div>';
-    h+='<h3 class="vh">Watch the video</h3><div class="vgrid"><button class="vcard" data-fv="'+t.v[0]+'" data-vt="'+t.v[1].replace(/"/g,'&quot;')+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+t.v[0]+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+t.v[1]+(VW[t.v[0]]?' <em class="vw">Watched</em>':'')+'</span></button></div>';
+    h+='<h3 class="vh">Watch the video</h3><div class="vgrid"><button class="vcard" data-fv="'+t.v[0]+'" data-vt="'+t.v[1].replace(/"/g,'&quot;')+'"><span class="vth"><img src="https://i.ytimg.com/vi/'+t.v[0]+'/hqdefault.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span><span class="vt">'+t.v[1]+(VW[t.v[0]]?' <em class="vw">Watched</em>':'')+'</span></button></div>';
     h+='<div class="lesson" style="border-left:4px solid #33aefd;margin-top:14px"><b>Try it</b><br>'+t.do+'</div>';
     h+=ok?'<div class="lesson"><b>Topic complete</b></div>':'<button class="btn" data-fd="'+i+'">Mark topic complete</button><div style="height:10px"></div>';
     if(ok&&i<c.topics.length-1)h+='<button class="btn" data-fi="'+(i+1)+'">Next topic</button><div style="height:10px"></div>';
@@ -1600,12 +1603,12 @@ function drawCards(){var s=cstat(),n=CARDS.length,T=CARDS_DEF.length;
   CARDS_DEF.map(function(c){return cardHtml(c,CARDS.indexOf(c.id)>-1,s)}).join('')+'</div><button class="btn" data-go="games">Play a game to earn more</button>'}
 /* celebration overlay with the 3D bot */
 function celebrate(o){if(CELO){CELQ.push(o);return}CELO=o;var el=$('cele');if(!el)return;clearTimeout(CEL_T);
-  var cs=(o.cards||[]).map(cardOf).filter(Boolean),h='<div class="cele-box" role="document"><div class="cele-stage">'+bot3d(' spin cheer',2.5)+'</div><h2>'+esc2(o.title)+'</h2><p>'+esc2(o.msg||'')+'</p>';
+  var cs=(o.cards||[]).map(cardOf).filter(Boolean),h='<div class="cele-box" role="document"><div class="cele-stage">'+(o.level?bot3d(' spin cheer',2.5):'<div class="congrats-seal" aria-hidden="true">✓</div>')+'</div><h2>'+esc2(o.title)+'</h2><p>'+esc2(o.msg||'')+'</p>';
   cs.forEach(function(c){h+='<div class="ncard">'+cardHtml(c,true)+'</div>'});
   h+='<button class="btn" id="celeok">'+esc2(o.btn||'Keep going')+'</button>'+(cs.length?'<div style="height:8px"></div><button class="btn dark" id="celecards">See my cards</button>':'')+'</div>';
   var cf='',cl=['#33aefd','#f59e0b','#16a34a','#ec4899','#8b5cf6','#ef4444'];for(var i=0;i<42;i++)cf+='<i class="conf" style="left:'+Math.round(Math.random()*100)+'%;background:'+cl[i%cl.length]+';animation-duration:'+(2.4+Math.random()*2.2).toFixed(2)+'s;animation-delay:'+(Math.random()*.9).toFixed(2)+'s"></i>';
   el.innerHTML=cf+h;el.hidden=false;var b=$('celeok');if(b)b.focus();
-  try{robo('cheer');speak(o.say||((cs.length?'You earned the '+cs[0].n+' card. '+cs[0].f+' ':'')+(o.msg||o.title)))}catch(e){}
+  try{if(o.level)robo('cheer');speak(o.say||((cs.length?'You earned the '+cs[0].n+' card. '+cs[0].f+' ':'')+(o.msg||o.title)))}catch(e){}
   CEL_T=setTimeout(closeCele,20000)}
 function closeCele(){var el=$('cele');clearTimeout(CEL_T);try{SYN.cancel()}catch(e){}el.hidden=true;el.innerHTML='';var a=CELO&&CELO.after;CELO=null;if(a)a();if(CELQ.length)setTimeout(function(){celebrate(CELQ.shift())},250)}
 $('cele').addEventListener('click',function(e){var t=e.target;if(t.id==='celeok'||t===$('cele'))closeCele();else if(t.id==='celecards'){closeCele();go('cards')}});
@@ -1803,5 +1806,7 @@ $('rbtn').onclick=async function(){
 mergeCourses();growCourses();applySettings();fillBans();drawChips();drawCourses();drawCart();go("home");
 document.getElementById('vclose').onclick=closeVid;
 </script>
+<script src="enhancements.js"></script>
+<script src="interactive-ui.js"></script>
 </body>
 </html>

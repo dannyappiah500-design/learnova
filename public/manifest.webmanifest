@@ -1,13 +1,13 @@
 {
   "name": "learnOVA",
   "short_name": "learnOVA",
-  "description": "Online courses, level tests and referrals.",
+  "description": "Step-by-step learning, animal passport cards and practical skill courses.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1622",
-  "theme_color": "#0b1622",
+  "theme_color": "#36aff6",
   "icons": [
     {
       "src": "/img/icon.png",
