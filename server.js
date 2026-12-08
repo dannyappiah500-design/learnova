@@ -6,7 +6,13 @@ const PUB=path.join(__dirname,'public');
 const MERCHANT=process.env.MERCHANT_INFO||'Ask the merchant for payment details.';
 // Optional: comma separated emails that are always merchants (survives a wiped database). They get a default display name until they set their own on /merchant.html.
 const MER_EMAILS=(process.env.MERCHANT_EMAILS||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
-const PRICES={"1":16,"2":20,"3":19,"4":13,"5":20,"6":15,"7":8,"11":16,"12":20,"13":12,"14":16,"15":19,"16":11,"21":18,"22":19};
+// Public Instagram channel. Tracking parameters are stripped and only a real Instagram profile path is published.
+const IG_URL=(function(v){
+  const raw=String(v||'https://www.instagram.com/learnova_africa/').trim().split(/[?#]/)[0];
+  const m=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9_.]+)\/?$/);
+  return m?'https://www.instagram.com/'+m[1]+'/':'';
+})(process.env.INSTAGRAM_URL);
+const PRICES={"1":16,"2":20,"3":19,"4":13,"5":20,"6":15,"7":8,"11":16,"12":20,"13":12,"14":16,"15":19,"16":11,"21":18,"22":19,"23":15,"24":15,"25":15};
 fs.mkdirSync(path.dirname(DATA),{recursive:true});
 let db={users:{},sessions:{},docs:{}};
 try{db=JSON.parse(fs.readFileSync(DATA,'utf8'))}catch(e){}
@@ -171,7 +177,7 @@ function api(q,r,j){
     const sl=String(j.slug||'');const uid=sl.length>=6&&Object.keys(db.users).find(k=>k.startsWith(sl)),p=uid&&pub(uid);
     return p?send(r,200,p):send(r,404,{error:'Portfolio not found'});
   }
-  if(u==='/api/config')return send(r,200,{info:MERCHANT});
+  if(u==='/api/config')return send(r,200,{info:MERCHANT,instagram:IG_URL,botAI:false});
   const id=db.sessions[(q.headers.authorization||'').replace('Bearer ','')];
   if(!id)return send(r,401,{error:'Sign in required'});
   if(Date.now()-lastSweep>1000){lastSweep=Date.now();sweep()}
@@ -619,4 +625,4 @@ const server=http.createServer((q,r)=>{
     r.writeHead(200,h);r.end(d);
   });
 });
-initStore().then(()=>server.listen(PORT,()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));
+initStore().then(()=>server.listen(PORT,process.env.HOST||'127.0.0.1',()=>console.log('learnOVA running on port '+PORT))).catch(()=>process.exit(1));

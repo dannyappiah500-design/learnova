@@ -1,3 +1,7 @@
+# Interactive upgrade
+
+Read **UPGRADE-NOTES.md** for the new features, verification, Instagram setup and data-preservation guidance.
+
 # learnOVA
 
 Online courses, level tests and referrals. Frontend is in `public/`, backend is `server.js` (Node 18+, no npm install needed).

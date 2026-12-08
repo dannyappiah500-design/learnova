@@ -1,6 +1,6 @@
 // Smoke tests for the backend: npm test (starts its own server on port 3200, no data is kept).
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
-const PORT=3200,DATA=path.join(os.tmpdir(),'ln-test-'+Date.now()+'.json');
+const PORT=3200,DATA=path.join(__dirname,'data','ln-test-'+Date.now()+'.json');
 const srv=spawn('node',['server.js'],{env:{...process.env,PORT,DATA_FILE:DATA,ADMIN_EMAIL:'boss@x.co',MIN_PAYOUT:'1',AUTO_RELEASE_DAYS:'0.00004'},stdio:'ignore'});
 const api=async(p,b,t)=>{const r=await fetch('http://localhost:'+PORT+'/api/'+p,{method:'POST',headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:JSON.stringify(b||{})});return {s:r.status,j:await r.json()}};
 let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
